@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth } from './context/AuthContext.jsx'
-import Navbar from './components/layout/Navbar.jsx'
+import Layout from './components/layout/Layout.jsx'
 import ProtectedRoute from './components/layout/ProtectedRoute.jsx'
 
 import LoginPage from './pages/LoginPage.jsx'
@@ -13,6 +13,11 @@ import HomeworkView from './pages/student/HomeworkView.jsx'
 import StudySession from './pages/student/StudySession.jsx'
 import Leaderboard from './pages/student/Leaderboard.jsx'
 import Profile from './pages/student/Profile.jsx'
+import SessionHistory from './pages/student/SessionHistory.jsx'
+import FocusMode from './pages/student/FocusMode.jsx'
+import ResourceHub from './pages/student/ResourceHub.jsx'
+import ProgressPage from './pages/student/ProgressPage.jsx'
+import Tasks from './pages/student/Tasks.jsx'
 
 // Teacher pages
 import TeacherDashboard from './pages/teacher/TeacherDashboard.jsx'
@@ -21,6 +26,8 @@ import ModuleEditor from './pages/teacher/ModuleEditor.jsx'
 import LessonEditor from './pages/teacher/LessonEditor.jsx'
 import HomeworkEditor from './pages/teacher/HomeworkEditor.jsx'
 import ClassProgress from './pages/teacher/ClassProgress.jsx'
+import GradingView from './pages/teacher/GradingView.jsx'
+import StudentDetail from './pages/teacher/StudentDetail.jsx'
 
 // Admin pages
 import AdminDashboard from './pages/admin/AdminDashboard.jsx'
@@ -32,8 +39,7 @@ function AppRoutes() {
   const { currentUser } = useAuth()
 
   return (
-    <>
-      <Navbar />
+    <Layout>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
 
@@ -51,6 +57,11 @@ function AppRoutes() {
         <Route path="/study/:deckId" element={<ProtectedRoute roles={['student']}><StudySession /></ProtectedRoute>} />
         <Route path="/leaderboard" element={<ProtectedRoute roles={['student']}><Leaderboard /></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute roles={['student']}><Profile /></ProtectedRoute>} />
+        <Route path="/student/history"   element={<ProtectedRoute roles={['student']}><SessionHistory /></ProtectedRoute>} />
+        <Route path="/student/focus"     element={<ProtectedRoute roles={['student']}><FocusMode /></ProtectedRoute>} />
+        <Route path="/student/library"   element={<ProtectedRoute roles={['student']}><ResourceHub /></ProtectedRoute>} />
+        <Route path="/student/progress"  element={<ProtectedRoute roles={['student']}><ProgressPage /></ProtectedRoute>} />
+        <Route path="/student/tasks"     element={<ProtectedRoute roles={['student']}><Tasks /></ProtectedRoute>} />
 
         {/* Teacher */}
         <Route path="/teacher" element={<ProtectedRoute roles={['teacher']}><TeacherDashboard /></ProtectedRoute>} />
@@ -60,6 +71,9 @@ function AppRoutes() {
         <Route path="/teacher/modules/:moduleId" element={<ProtectedRoute roles={['teacher']}><ModuleEditor /></ProtectedRoute>} />
         <Route path="/teacher/lessons/:lessonId/edit" element={<ProtectedRoute roles={['teacher']}><LessonEditor /></ProtectedRoute>} />
         <Route path="/teacher/homework/new" element={<ProtectedRoute roles={['teacher']}><HomeworkEditor /></ProtectedRoute>} />
+        <Route path="/teacher/homework/:hwId/edit" element={<ProtectedRoute roles={['teacher']}><HomeworkEditor /></ProtectedRoute>} />
+        <Route path="/teacher/homework/:hwId/grade" element={<ProtectedRoute roles={['teacher']}><GradingView /></ProtectedRoute>} />
+        <Route path="/teacher/students/:studentId" element={<ProtectedRoute roles={['teacher']}><StudentDetail /></ProtectedRoute>} />
         <Route path="/teacher/progress" element={<ProtectedRoute roles={['teacher']}><ClassProgress /></ProtectedRoute>} />
 
         {/* Admin */}
@@ -70,7 +84,7 @@ function AppRoutes() {
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </>
+    </Layout>
   )
 }
 
