@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext.jsx'
 import { toEmbedUrl } from '../../utils/embedUrl.js'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
+import AiTeacher from '../../components/ai/AiTeacher.jsx'
 import styles from './LessonView.module.css'
 
 export default function LessonView() {
@@ -61,6 +62,8 @@ export default function LessonView() {
           return <p key={i} className={styles.para}>{p}</p>
         })}
       </Card>
+
+      <AiTeacher lessonTitle={lesson.title} lessonContent={lesson.content} />
 
       {lesson.pdfUrl && (
         <Card className={styles.pdfCard}>
