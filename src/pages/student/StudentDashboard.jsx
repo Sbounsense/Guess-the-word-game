@@ -4,13 +4,15 @@ import { useData } from '../../context/DataContext.jsx'
 import { useGamification } from '../../context/GamificationContext.jsx'
 import XPBar from '../../components/gamification/XPBar.jsx'
 import Card from '../../components/ui/Card.jsx'
+import { ProgressRing } from '../../components/ui/EqKit.jsx'
 import styles from './StudentDashboard.module.css'
 
 const today = new Date().toISOString().slice(0, 10)
+const DAILY_GOAL = 10
 
 export default function StudentDashboard() {
   const { currentUser } = useAuth()
-  const { getModules, getLessons, getHomework, getSubmissions, getCompletions } = useData()
+  const { getModules, getLessons, getHomework, getSubmissions, getCompletions, getProgress } = useData()
   const { getUserStats } = useGamification()
   const navigate = useNavigate()
 
@@ -19,6 +21,11 @@ export default function StudentDashboard() {
   const myHomework = getHomework().filter(h => h.assignedTo?.includes(currentUser.id))
   const submissions = getSubmissions().filter(s => s.studentId === currentUser.id)
   const completions = getCompletions(currentUser.id)
+
+  const cardsToday = getProgress()
+    .filter(p => p.userId === currentUser.id && p.sessionDate === today)
+    .reduce((sum, p) => sum + (p.total || 0), 0)
+  const goalPct = Math.min(100, Math.round((cardsToday / DAILY_GOAL) * 100))
 
   const pendingHw = myHomework
     .filter(h => !submissions.find(s => s.homeworkId === h.id))
@@ -32,13 +39,15 @@ export default function StudentDashboard() {
 
   return (
     <div className="page">
-      <div className={styles.header}>
-        <div>
-          <h1 className="page-title">Welcome back, {currentUser.name}! 👋</h1>
+      <div className="eq-hero">
+        <div className="eq-hero-main">
+          <h1 className="eq-hero-title">Welcome back, {currentUser.name}! 👋</h1>
+          <p className="eq-hero-sub">Ready to level up today?</p>
           {stats.currentStreak > 0 && (
-            <p className={styles.streak}>🔥 {stats.currentStreak}-day streak! Keep it up!</p>
+            <div className="eq-hero-streak">🔥 {stats.currentStreak}-day streak</div>
           )}
         </div>
+        <ProgressRing progress={goalPct} value={`${cardsToday}/${DAILY_GOAL}`} sublabel="today" />
       </div>
 
       <Card style={{ marginBottom: 24 }}>

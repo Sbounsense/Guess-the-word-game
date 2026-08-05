@@ -10,8 +10,8 @@ export default function XPBar({ totalXP }) {
         <span className={styles.level}>Level {lvl.level} — {lvl.label}</span>
         <span className={styles.xp}>{totalXP} / {lvl.nextXP} XP</span>
       </div>
-      <div className={styles.track}>
-        <div className={styles.fill} style={{ width: `${lvl.progress}%` }} />
+      <div className="eq-shimmer-track">
+        <div className="eq-shimmer-fill" style={{ width: `${lvl.progress}%` }} />
       </div>
     </div>
   )

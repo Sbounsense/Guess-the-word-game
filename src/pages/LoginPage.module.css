@@ -1,14 +1,90 @@
 .page {
   min-height: 100vh;
   display: flex;
+}
+
+/* ── Brand panel (left) ──────────────────────────────────────── */
+.brand {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding: 56px;
+  background: linear-gradient(150deg, #5b3fd0 0%, #8b6cff 55%, #45c9c4 100%);
+  color: #fff;
+}
+
+.brandOrb1, .brandOrb2, .brandOrb3 {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.12);
+  pointer-events: none;
+}
+.brandOrb1 { width: 340px; height: 340px; top: -140px; right: -100px; }
+.brandOrb2 { width: 220px; height: 220px; bottom: -100px; left: -60px; background: rgba(255,255,255,0.08); }
+.brandOrb3 { width: 120px; height: 120px; bottom: 18%; right: 14%; background: rgba(255,255,255,0.10); }
+
+.brandContent {
+  position: relative;
+  z-index: 1;
+  max-width: 440px;
+}
+
+.brandLogo { font-size: 2.6rem; margin-bottom: 16px; }
+
+.brandTitle {
+  font-family: 'Fredoka', var(--font);
+  font-size: 2.1rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin-bottom: 14px;
+}
+
+.brandSub {
+  font-size: 1rem;
+  line-height: 1.55;
+  opacity: 0.88;
+  margin-bottom: 36px;
+  max-width: 380px;
+}
+
+.features { display: flex; flex-direction: column; gap: 20px; }
+
+.feature { display: flex; align-items: flex-start; gap: 14px; }
+
+.featureIcon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.featureText h3 { font-size: 0.94rem; font-weight: 700; margin-bottom: 2px; }
+.featureText p { font-size: 0.8rem; opacity: 0.8; line-height: 1.4; }
+
+/* ── Form panel (right) ─────────────────────────────────────── */
+.formPanel {
+  flex: 1;
+  display: flex;
   align-items: center;
   justify-content: center;
   padding: 16px;
   background: var(--bg);
 }
 
+@media (max-width: 900px) {
+  .brand { display: none; }
+}
+
 @media (max-width: 480px) {
-  .page {
+  .formPanel {
     align-items: flex-start;
     padding-top: 40px;
   }

@@ -1,0 +1,365 @@
+/* ══════════════════════════════════════════════════════════════════════
+   "eq" — playful student-facing theme.
+   Scoped entirely under .eq so teacher/admin views (which stay on the
+   minimalist blue theme in index.css) are never affected. Everything in
+   here is additive: components like Card/Button/XPBar already read
+   --surface/--border/--primary/etc, so wrapping student pages in .eq
+   re-skins them for free via the CSS variable cascade.
+   ══════════════════════════════════════════════════════════════════════ */
+
+.eq {
+  /* Surfaces */
+  --bg:          #0d0f1f;
+  --surface:     #161933;
+  --surface-alt: #1c2044;
+  --surface-low: #0a0c1a;
+  --surface-high:#232752;
+  --sidebar-bg:  #161933;
+
+  /* Borders */
+  --border:      rgba(255,255,255,0.08);
+  --border-dark: rgba(255,255,255,0.16);
+  --outline:     #9296b8;
+  --outline-var: #454a75;
+
+  /* Text */
+  --text:        #f5f6fb;
+  --text-sub:    #cbd0ea;
+  --text-muted:  #9296b8;
+  --text-light:  #6b6f94;
+  --on-surface:  #f5f6fb;
+
+  /* Brand (violet) */
+  --primary:       #8b6cff;
+  --primary-dark:  #6f4fe0;
+  --primary-light: rgba(139,108,255,0.16);
+  --primary-mid:   #a78bff;
+  --primary-dim:   #b7a3ff;
+  --primary-deep:  #5b3fd0;
+
+  /* Secondary (amber) / Tertiary (teal) */
+  --secondary:     #ffc059;
+  --secondary-dim: #ffd48a;
+  --tertiary:      #45e0c4;
+  --tertiary-dim:  #7be8d4;
+
+  /* Semantic */
+  --success:       #3ddc97;
+  --success-dark:  #23b579;
+  --success-light: rgba(61,220,151,0.16);
+  --success-dim:   #3ddc97;
+  --warning:       #ffb444;
+  --warning-light: rgba(255,180,68,0.16);
+  --danger:        #ff6b81;
+  --danger-light:  rgba(255,107,129,0.16);
+  --error:           var(--danger);
+  --error-container: var(--danger-light);
+
+  /* Shape */
+  --radius:      14px;
+  --radius-sm:   10px;
+  --radius-lg:   20px;
+  --radius-xl:   28px;
+  --radius-full: 999px;
+
+  /* Shadow / glow */
+  --shadow:    0 2px 10px rgba(0,0,0,0.35);
+  --shadow-md: 0 10px 28px rgba(0,0,0,0.4);
+  --shadow-lg: 0 20px 50px rgba(0,0,0,0.5);
+  --glow-primary:   0 0 40px rgba(139,108,255,0.35);
+  --glow-secondary: 0 0 40px rgba(255,192,89,0.35);
+  --glow-success:   0 0 40px rgba(61,220,151,0.35);
+
+  /* Fonts */
+  --font:      'Nunito', system-ui, -apple-system, sans-serif;
+  --font-head: 'Fredoka', var(--font);
+  --font-body: var(--font);
+
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  min-height: 100%;
+}
+
+.eq h1, .eq h2, .eq h3,
+.eq .eq-heading {
+  font-family: var(--font-head);
+}
+
+/* ── Hero (dashboard header) ─────────────────────────────────── */
+.eq-hero {
+  background: linear-gradient(135deg, var(--primary-deep), var(--primary));
+  border-radius: var(--radius-xl);
+  box-shadow: var(--glow-primary);
+  color: #fff;
+  padding: 28px 32px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.eq-hero::before,
+.eq-hero::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.10);
+  pointer-events: none;
+}
+.eq-hero::before { width: 220px; height: 220px; top: -100px; right: -60px; }
+.eq-hero::after   { width: 140px; height: 140px; bottom: -70px; right: 140px; background: rgba(255,255,255,0.06); }
+
+.eq-hero-main { position: relative; z-index: 1; }
+
+.eq-hero-title {
+  font-family: var(--font-head);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.eq-hero-sub {
+  margin-top: 4px;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.eq-hero-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 4px 12px;
+  background: rgba(255,255,255,0.16);
+  border-radius: var(--radius-full);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+/* ── Daily goal ring ─────────────────────────────────────────── */
+.eq-ring {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+.eq-ring svg { transform: rotate(-90deg); }
+
+.eq-ring-track { stroke: rgba(255,255,255,0.2); fill: none; }
+.eq-ring-fill {
+  stroke: #fff;
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s ease;
+}
+
+.eq-ring-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+.eq-ring-label strong { font-family: var(--font-head); font-size: 1.15rem; line-height: 1; }
+.eq-ring-label span { font-size: 0.6rem; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* ── Gradient mode cards (grid of study-mode tiles) ─────────── */
+.eq-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.eq-mode-card {
+  border-radius: var(--radius-xl);
+  padding: 22px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.08);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  color: #fff;
+}
+.eq-mode-card:hover { transform: translateY(-4px); }
+.eq-mode-card .eq-mode-icon { font-size: 2rem; }
+.eq-mode-card .eq-mode-name { font-family: var(--font-head); font-weight: 600; font-size: 0.95rem; }
+.eq-mode-card .eq-mode-desc { font-size: 0.76rem; opacity: 0.75; line-height: 1.35; }
+
+/* ── Shimmer XP bar ──────────────────────────────────────────── */
+.eq-shimmer-track {
+  position: relative;
+  height: 10px;
+  background: var(--surface-high);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+.eq-shimmer-fill {
+  position: relative;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--primary-deep), var(--primary), var(--tertiary));
+  transition: width 0.6s ease;
+  overflow: hidden;
+}
+.eq-shimmer-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,0.55) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: eq-shimmer-sweep 2.6s ease-in-out infinite;
+}
+@keyframes eq-shimmer-sweep {
+  0%   { transform: translateX(-100%); }
+  60%  { transform: translateX(100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* ── Heatmap calendar ────────────────────────────────────────── */
+.eq-heatmap {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 1fr);
+  gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.eq-heatmap-cell {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  background: var(--surface-high);
+}
+.eq-heatmap-cell[data-level="1"] { background: rgba(139,108,255,0.30); }
+.eq-heatmap-cell[data-level="2"] { background: rgba(139,108,255,0.55); }
+.eq-heatmap-cell[data-level="3"] { background: rgba(139,108,255,0.78); }
+.eq-heatmap-cell[data-level="4"] { background: var(--primary); }
+
+.eq-heatmap-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* ── Mobile bottom tab bar ───────────────────────────────────── */
+.eq-tabbar {
+  display: none;
+}
+@media (max-width: 600px) {
+  .eq-tabbar {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    justify-content: space-around;
+    padding: 6px 0 max(6px, env(safe-area-inset-bottom));
+    z-index: 400;
+  }
+  /* leave room so content isn't hidden behind the tab bar */
+  .eq { padding-bottom: 56px; }
+}
+
+.eq-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 18px;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.68rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+}
+.eq-tab-icon { font-size: 1.15rem; }
+.eq-tab.eq-tab-active { color: var(--primary-dim); }
+
+/* ── Duolingo-style lesson path (/learn) ─────────────────────── */
+.eq-path {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 0 40px;
+  position: relative;
+}
+
+.eq-path-node-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.eq-path-node {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  border: 4px solid var(--surface-high);
+  background: var(--surface-high);
+  color: var(--text-muted);
+  cursor: default;
+  box-shadow: var(--shadow);
+  transition: transform 0.15s ease;
+}
+
+.eq-path-node.eq-path-done {
+  background: linear-gradient(145deg, var(--success), var(--tertiary));
+  border-color: var(--success);
+  color: #08281c;
+  box-shadow: var(--glow-success);
+}
+
+.eq-path-node.eq-path-current {
+  background: linear-gradient(145deg, var(--primary), var(--primary-dim));
+  border-color: var(--primary-dim);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: var(--glow-primary);
+  animation: eq-path-pulse 1.8s ease-in-out infinite;
+}
+.eq-path-node.eq-path-current:hover { transform: scale(1.06); }
+
+@keyframes eq-path-pulse {
+  0%, 100% { box-shadow: var(--glow-primary); }
+  50%      { box-shadow: 0 0 56px rgba(139,108,255,0.55); }
+}
+
+.eq-path-label {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-sub);
+  text-align: center;
+  max-width: 140px;
+}
+
+.eq-path-connector {
+  width: 4px;
+  height: 30px;
+  background: var(--surface-high);
+  border-radius: var(--radius-full);
+}
+.eq-path-connector.eq-path-connector-done { background: var(--success); }

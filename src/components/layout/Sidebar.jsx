@@ -7,6 +7,7 @@ import styles from './Sidebar.module.css'
 const NAV = {
   student: [
     { to: '/student',          icon: '⊞', label: 'Dashboard'   },
+    { to: '/learn',            icon: '🧭', label: 'Learn Path'  },
     { to: '/student/tasks',    icon: '✓',  label: 'Tasks'       },
     { to: '/student/focus',    icon: '⏱',  label: 'Focus'       },
     { to: '/student/library',  icon: '📚', label: 'Library'     },

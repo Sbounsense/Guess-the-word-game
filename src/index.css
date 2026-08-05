@@ -29,6 +29,8 @@
   --warning-light: #fef3c7;
   --danger:        #ef4444;
   --danger-light:  #fee2e2;
+  --error:           var(--danger);
+  --error-container: var(--danger-light);
 
   /* Legacy aliases so game components keep working */
   --red:       var(--primary);
@@ -181,6 +183,28 @@ input, textarea, select { font-family: var(--font); font-size: 14px; }
   font-weight: 500;
   background: var(--border);
   color: var(--text-muted);
+}
+
+/* ── Global toast ───────────────────────────── */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--surface);
+  color: var(--success-dark);
+  border: 1px solid var(--success);
+  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius-sm);
+  padding: 12px 18px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  z-index: 1000;
+  animation: toast-in 0.2s ease;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 /* ── Divider ────────────────────────────────── */

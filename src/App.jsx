@@ -7,6 +7,7 @@ import LoginPage from './pages/LoginPage.jsx'
 
 // Student pages
 import StudentDashboard from './pages/student/StudentDashboard.jsx'
+import LearnPath from './pages/student/LearnPath.jsx'
 import ModuleView from './pages/student/ModuleView.jsx'
 import LessonView from './pages/student/LessonView.jsx'
 import HomeworkView from './pages/student/HomeworkView.jsx'
@@ -51,6 +52,7 @@ function AppRoutes() {
 
         {/* Student */}
         <Route path="/student" element={<ProtectedRoute roles={['student']}><StudentDashboard /></ProtectedRoute>} />
+        <Route path="/learn" element={<ProtectedRoute roles={['student']}><LearnPath /></ProtectedRoute>} />
         <Route path="/modules/:moduleId" element={<ProtectedRoute roles={['student','teacher']}><ModuleView /></ProtectedRoute>} />
         <Route path="/modules/:moduleId/lessons/:lessonId" element={<ProtectedRoute><LessonView /></ProtectedRoute>} />
         <Route path="/homework/:homeworkId" element={<ProtectedRoute roles={['student']}><HomeworkView /></ProtectedRoute>} />

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { NavLink } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext.jsx'
 import Sidebar from './Sidebar.jsx'
 import styles from './Layout.module.css'
@@ -25,9 +26,34 @@ export default function Layout({ children }) {
 
       <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
 
-      <main className="app-main">
+      <main className={`app-main ${currentUser.role === 'student' ? 'eq' : ''}`}>
         {children}
       </main>
+
+      {currentUser.role === 'student' && <MobileTabBar />}
     </div>
+  )
+}
+
+function MobileTabBar() {
+  const TABS = [
+    { to: '/student', icon: '⊞', label: 'Home' },
+    { to: '/leaderboard', icon: '🏆', label: 'Ranks' },
+    { to: '/profile', icon: '◎', label: 'Profile' },
+  ]
+  return (
+    <nav className="eq-tabbar">
+      {TABS.map(t => (
+        <NavLink
+          key={t.to}
+          to={t.to}
+          end
+          className={({ isActive }) => `eq-tab ${isActive ? 'eq-tab-active' : ''}`}
+        >
+          <span className="eq-tab-icon">{t.icon}</span>
+          {t.label}
+        </NavLink>
+      ))}
+    </nav>
   )
 }

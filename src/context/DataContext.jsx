@@ -16,6 +16,8 @@ export function DataProvider({ children }) {
   const [groups, setGroups]           = useState([])
   const [weeklyTests, setWeeklyTests] = useState([])
   const [weeklyTestResults, setWeeklyTestResults] = useState([])
+  const [gamificationRows, setGamificationRows] = useState([])
+  const [completions, setCompletions] = useState([])
   const [loading, setLoading]         = useState(true)
   const [saveError, setSaveError]     = useState(null)
   const [saveToast, setSaveToast]     = useState(null)
@@ -38,7 +40,7 @@ export function DataProvider({ children }) {
     loadingRef.current = true
     setLoading(true)
     try {
-      const [s, u, d, m, l, h, sub, prog, g, wt, wtr] = await Promise.all([
+      const [s, u, d, m, l, h, sub, prog, g, wt, wtr, gam, comp] = await Promise.all([
         supabase.from('subjects').select('*'),
         supabase.from('profiles').select('*'),
         supabase.from('decks').select('*'),
@@ -50,6 +52,8 @@ export function DataProvider({ children }) {
         supabase.from('groups').select('*'),
         supabase.from('weekly_tests').select('*'),
         supabase.from('weekly_test_results').select('*'),
+        supabase.from('gamification').select('*'),
+        supabase.from('completions').select('*'),
       ])
       if (!s.error)    setSubjects(s.data)
       if (!u.error)    setUsers(u.data)
@@ -62,6 +66,8 @@ export function DataProvider({ children }) {
       if (!g.error)    setGroups(g.data)
       if (!wt.error)   setWeeklyTests(wt.data)
       if (!wtr.error)  setWeeklyTestResults(wtr.data)
+      if (!gam.error)  setGamificationRows(gam.data)
+      if (!comp.error) setCompletions(comp.data)
     } finally {
       loadingRef.current = false
       setLoading(false)
@@ -76,6 +82,7 @@ export function DataProvider({ children }) {
         setSubjects([]); setUsers([]); setDecks([]); setModules([])
         setLessons([]); setHomework([]); setSubmissions([]); setProgress([])
         setGroups([]); setWeeklyTests([]); setWeeklyTestResults([])
+        setGamificationRows([]); setCompletions([])
         setLoading(false)
       }
     })
@@ -293,6 +300,35 @@ export function DataProvider({ children }) {
     return row
   }
 
+  // ── Gamification ─────────────────────────────────────────────────────────
+  const defaultGamification = (userId) => ({
+    userId, totalXP: 0, weeklyPoints: 0, currentStreak: 0, longestStreak: 0,
+    lastStudyDate: null, badges: [], totalCorrect: 0, totalSessions: 0,
+  })
+  const getUserGamification = (userId) => {
+    const row = gamificationRows.find(g => g.userId === userId)
+    return row ? { ...row, badges: row.badges || [] } : defaultGamification(userId)
+  }
+  const setUserGamification = async (userId, stats) => {
+    const row = { ...stats, userId }
+    setGamificationRows(prev => {
+      const exists = prev.some(g => g.userId === userId)
+      return exists ? prev.map(g => g.userId === userId ? row : g) : [...prev, row]
+    })
+    const { error } = await supabase.from('gamification').upsert(row)
+    if (error) showToast('Failed to save progress: ' + error.message, true)
+  }
+
+  // ── Lesson completions ────────────────────────────────────────────────────
+  const getCompletions = (userId) => completions.filter(c => c.userId === userId)
+  const completeLesson = async (userId, lessonId) => {
+    if (completions.some(c => c.userId === userId && c.lessonId === lessonId)) return
+    const row = { userId, lessonId, completedAt: new Date().toISOString() }
+    setCompletions(prev => [...prev, row])
+    const { error } = await supabase.from('completions').upsert(row)
+    if (error) showToast('Failed to save completion: ' + error.message, true)
+  }
+
   // ── File Upload (Supabase Storage) ───────────────────────────────────────
   const uploadFile = async (bucket, file, path) => {
     const options = { upsert: true }
@@ -306,6 +342,7 @@ export function DataProvider({ children }) {
   return (
     <DataContext.Provider value={{
       loading,
+      dataLoading: loading,
       getSubjects, saveSubject, deleteSubject,
       getUsers, saveUser, deactivateUser,
       getGroups, saveGroup, deleteGroup, getStudentGroups, resolveAssignedStudents, isHomeworkAssignedToStudent,
@@ -317,6 +354,8 @@ export function DataProvider({ children }) {
       getProgress, saveProgress,
       getWeeklyTests, saveWeeklyTest, deleteWeeklyTest,
       getWeeklyTestResults, saveWeeklyTestResult,
+      getUserGamification, setUserGamification,
+      getCompletions, completeLesson,
       uploadFile,
       loadAll,
       saveError,

@@ -7,6 +7,7 @@ import XPBar from '../../components/gamification/XPBar.jsx'
 import BadgeGrid from '../../components/gamification/BadgeGrid.jsx'
 import Card from '../../components/ui/Card.jsx'
 import Button from '../../components/ui/Button.jsx'
+import { HeatmapCalendar } from '../../components/ui/EqKit.jsx'
 import styles from './Profile.module.css'
 
 export default function Profile() {
@@ -52,6 +53,11 @@ export default function Profile() {
           <div className={styles.statLabel}>Best Streak</div>
         </Card>
       </div>
+
+      <Card style={{ marginBottom: 20 }}>
+        <h2 className="section-title" style={{ marginBottom: 16 }}>Study Activity</h2>
+        <HeatmapCalendar progress={progress} weeks={12} />
+      </Card>
 
       <Card>
         <h2 className="section-title" style={{ marginBottom: 16 }}>Badges</h2>
