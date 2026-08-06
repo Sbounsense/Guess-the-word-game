@@ -428,9 +428,9 @@ export default function PdfAnnotator({ url, name, onClose }) {
 
         {status === 'ready' && numPages > 1 && (
           <div className={styles.pager}>
-            <button className="eq-btn ghost" disabled={pageNum <= 1} onClick={() => setPageNum(p => p - 1)}>← Prev</button>
+            <button className={styles.pagerBtn} disabled={pageNum <= 1} onClick={() => setPageNum(p => p - 1)}>← Prev</button>
             <span className={styles.pageLabel}>Page {pageNum} of {numPages}</span>
-            <button className="eq-btn ghost" disabled={pageNum >= numPages} onClick={() => setPageNum(p => p + 1)}>Next →</button>
+            <button className={styles.pagerBtn} disabled={pageNum >= numPages} onClick={() => setPageNum(p => p + 1)}>Next →</button>
           </div>
         )}
       </div>
