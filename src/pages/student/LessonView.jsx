@@ -1,8 +1,13 @@
+import { useState, lazy, Suspense } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useData } from '../../context/DataContext.jsx'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 import AiTeacher from '../../components/ai/AiTeacher.jsx'
 import styles from './LessonView.module.css'
+
+// pdfjs-dist is ~150KB gzipped — load it only when a student actually opens
+// a PDF, not on every lesson page visit.
+const PdfAnnotator = lazy(() => import('../../components/pdf/PdfAnnotator.jsx'))
 
 const YOUTUBE_ID_RE = /^[a-zA-Z0-9_-]{11}$/
 
@@ -22,6 +27,7 @@ export default function LessonView() {
   const { getLessons, getDeck } = useData()
   const { t } = useLanguage()
   const navigate = useNavigate()
+  const [activePdf, setActivePdf] = useState(null)
 
   const lesson = getLessons().find(l => l.id === lessonId)
   if (!lesson) {
@@ -111,11 +117,16 @@ export default function LessonView() {
                   <h3 className={styles.sectionTitle}>{t('lesson.materials')}</h3>
                   <div className={styles.pdfList}>
                     {pdfs.map(p => (
-                      <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className={`eq-card eq-tap ${styles.pdfLink}`}>
+                      <button
+                        key={p.url}
+                        type="button"
+                        onClick={() => setActivePdf(p)}
+                        className={`eq-card eq-tap ${styles.pdfLink}`}
+                      >
                         <span className={styles.pdfTile}>📄</span>
                         <span className={styles.pdfName}>{p.name}</span>
-                        <span className={styles.pdfDownload}>{t('lesson.download')}</span>
-                      </a>
+                        <span className={styles.pdfDownload}>{t('lesson.open')}</span>
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -124,6 +135,21 @@ export default function LessonView() {
           )}
         </div>
       </div>
+
+      {activePdf && (
+        <Suspense fallback={
+          <div style={{
+            position: 'fixed', inset: 0, background: 'rgba(43,37,71,0.55)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000,
+          }}>
+            <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-lg)', padding: '24px 32px', fontWeight: 700, color: 'var(--ink-2)' }}>
+              Loading PDF viewer…
+            </div>
+          </div>
+        }>
+          <PdfAnnotator url={activePdf.url} name={activePdf.name} onClose={() => setActivePdf(null)} />
+        </Suspense>
+      )}
     </div>
   )
 }

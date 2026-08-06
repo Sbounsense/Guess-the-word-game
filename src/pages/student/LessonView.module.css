@@ -101,14 +101,19 @@
 .pdfList {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
 }
 
 .pdfLink {
   display: flex;
   align-items: center;
   gap: 13px;
-  padding: 12px 14px;
+  width: 100%;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-body);
+  padding: 16px;
   border-radius: var(--r);
   box-shadow: var(--shadow-sm);
   text-decoration: none;
@@ -153,8 +158,8 @@
 .sidebar {
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  margin-top: 22px;
+  gap: 28px;
+  margin-top: 28px;
 }
 
 /* ── Practice deck card ── */

@@ -142,43 +142,63 @@ export default function AiTeacher({ lessonTitle, lessonContent }) {
     setState('idle')
   }
 
+  const circleIcon = state === 'listening' ? '🎤' : state === 'error' ? '⚠️' : '🎓'
+  const subtitle =
+    state === 'idle' ? 'Tap to hear this lesson explained as a live lecture' :
+    state === 'loading-lecture' ? 'Preparing your lecture…' :
+    state === 'lecturing' ? 'Lecturing — raise your hand to ask something' :
+    state === 'listening' ? 'Listening — ask your question…' :
+    state === 'loading-answer' ? 'Thinking…' :
+    state === 'answering' ? 'Answering your question…' :
+    'Something went wrong'
+  const isActive = state !== 'idle' && state !== 'error'
+  const isBusy = state === 'loading-lecture' || state === 'loading-answer'
+
+  const onCircleClick = () => {
+    if (state === 'idle') startLecture()
+    else if (state === 'lecturing' || state === 'answering') stop()
+  }
+
   return (
     <div className={`eq-card ${styles.wrap}`}>
       <audio ref={audioRef} className={styles.hiddenAudio} />
 
-      <div className={styles.header}>
-        <span className={styles.icon}>🎓</span>
-        <div>
+      <div className={styles.row}>
+        <button
+          type="button"
+          className={[
+            styles.circle,
+            isActive ? styles.circleActive : '',
+            state === 'listening' ? styles.circleListening : '',
+            isBusy ? styles.circleBusy : '',
+          ].join(' ')}
+          onClick={onCircleClick}
+          disabled={isBusy || state === 'listening'}
+          aria-label="AI Teacher"
+        >
+          {isActive && <span className={styles.pulseRing} />}
+          <span className={styles.circleIcon}>{circleIcon}</span>
+        </button>
+        <div className={styles.info}>
           <div className={styles.title}>AI Teacher</div>
-          <div className={styles.subtitle}>Get this lesson explained as a live spoken lecture</div>
+          <div className={styles.subtitle}>{subtitle}</div>
         </div>
       </div>
 
-      {state === 'idle' && (
-        <button className="eq-btn" onClick={startLecture}>▶ Start Lecture</button>
-      )}
-
-      {state === 'loading-lecture' && (
-        <div className={styles.status}>Preparing your lecture…</div>
-      )}
-
       {(state === 'lecturing' || state === 'answering' || state === 'loading-answer') && (
-        <>
+        <div className={styles.panel}>
           {captionText && <p className={styles.caption}>{captionText}</p>}
           <div className={styles.controls}>
             {state === 'lecturing' && (
               <button className="eq-btn ghost" onClick={raiseHand}>✋ Raise Hand</button>
             )}
-            {state === 'loading-answer' && <div className={styles.status}>Thinking…</div>}
-            {state === 'answering' && <div className={styles.status}>🔊 Answering your question…</div>}
             <button className="eq-btn ghost" onClick={stop}>⏹ Stop</button>
           </div>
-        </>
+        </div>
       )}
 
       {state === 'listening' && (
-        <div className={styles.listening}>
-          <div className={styles.status}>🎤 Listening — ask your question…</div>
+        <div className={`${styles.panel} ${styles.listening}`}>
           {transcript && <p className={styles.transcript}>"{transcript}"</p>}
           <button
             className="eq-btn ghost"
@@ -190,7 +210,7 @@ export default function AiTeacher({ lessonTitle, lessonContent }) {
       )}
 
       {state === 'error' && (
-        <div className={styles.errorBox}>
+        <div className={`${styles.panel} ${styles.errorBox}`}>
           <p>{errorMsg}</p>
           <button className="eq-btn ghost" onClick={stop}>Reset</button>
         </div>
