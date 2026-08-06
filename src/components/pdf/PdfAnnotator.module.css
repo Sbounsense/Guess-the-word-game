@@ -136,6 +136,13 @@
   cursor: pointer;
 }
 
+.hint {
+  font-size: 0.78rem;
+  color: var(--ink-3);
+  margin-left: auto;
+  white-space: nowrap;
+}
+
 .canvasWrap {
   flex: 1;
   min-height: 0;

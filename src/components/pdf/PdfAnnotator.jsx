@@ -392,6 +392,10 @@ export default function PdfAnnotator({ url, name, onClose }) {
             <button className={styles.zoomLabel} onClick={zoomReset} title="Reset zoom">{Math.round(zoom * 100)}%</button>
             <button className={styles.toolBtn} onClick={zoomIn} disabled={zoom >= MAX_ZOOM} title="Zoom in">+</button>
           </div>
+
+          <span className={styles.hint}>
+            {isTouch ? 'Press and hold text, then drag to highlight' : 'Click and drag over text to highlight it'}
+          </span>
         </div>
 
         <div className={styles.canvasWrap} ref={canvasWrapRef}>
@@ -404,6 +408,11 @@ export default function PdfAnnotator({ url, name, onClose }) {
           )}
           <div className={styles.canvasStack} style={{ display: status === 'ready' ? 'block' : 'none' }}>
             <canvas ref={pageCanvasRef} className={styles.pageCanvas} />
+            <div ref={textLayerRef} className={styles.textLayer} />
+            {/* Highlight rects must be the topmost layer — they only opt into
+                pointer-events individually, so clicking one to remove it needs
+                to reliably win over the (also-interactive) text spans beneath,
+                not depend on the click landing in a gap between letters. */}
             <div className={styles.highlightLayer}>
               {pageHighlights.map((h, i) => (
                 h.rects.map((r, j) => (
@@ -421,7 +430,6 @@ export default function PdfAnnotator({ url, name, onClose }) {
                 ))
               ))}
             </div>
-            <div ref={textLayerRef} className={styles.textLayer} />
           </div>
         </div>
 
