@@ -1,60 +1,133 @@
-import { useState } from 'react'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useData } from '../../context/DataContext.jsx'
-import { calcLevel } from '../../utils/gamification.js'
-import Card from '../../components/ui/Card.jsx'
+import { useGamification } from '../../context/GamificationContext.jsx'
+import { useLanguage } from '../../context/LanguageContext.jsx'
+import { EqAvatar } from '../../components/ui/EqKit.jsx'
 import styles from './Leaderboard.module.css'
+
+function getLeague(rank) {
+  if (rank <= 3)  return { labelKey: 'leaderboard.goldLeague',   color: '#ffb95f' }
+  if (rank <= 10) return { labelKey: 'leaderboard.silverLeague', color: '#adc6ff' }
+  return            { labelKey: 'leaderboard.bronzeLeague',  color: '#d97706' }
+}
+
+function getSeasonCountdown() {
+  const now = new Date()
+  const end = new Date(now)
+  end.setDate(now.getDate() + (7 - now.getDay()) % 7 || 7)
+  end.setHours(23, 59, 59, 0)
+  const diff = end - now
+  const d = Math.floor(diff / 86400000)
+  const h = Math.floor((diff % 86400000) / 3600000)
+  const m = Math.floor((diff % 3600000) / 60000)
+  return { d, h, m }
+}
+
+const POD_HEIGHTS = [78, 104, 62]
+const POD_MEDALS  = ['🥈', '🥇', '🥉']
+const POD_COLORS  = ['#C0C7D6', '#FFB020', '#E59866']
+const POD_RANKS   = [2, 1, 3]
 
 export default function Leaderboard() {
   const { currentUser } = useAuth()
-  const { getUsers, getAllGamification } = useData()
-  const [tab, setTab] = useState('alltime')
+  const { getUsers } = useData()
+  const { getAllStats } = useGamification()
+  const { t } = useLanguage()
 
   const students = getUsers().filter(u => u.role === 'student' && u.active !== false)
-  const gamificationMap = getAllGamification()
+  const gamificationMap = getAllStats()
 
   const ranked = students
     .map(u => {
       const g = gamificationMap[u.id] || { totalXP: 0, weeklyPoints: 0, currentStreak: 0 }
-      return { ...u, totalXP: g.totalXP, weeklyPoints: g.weeklyPoints || 0, streak: g.currentStreak }
+      return { ...u, totalXP: g.totalXP, weeklyPoints: g.weeklyPoints, streak: g.currentStreak }
     })
-    .sort((a, b) => tab === 'weekly' ? b.weeklyPoints - a.weeklyPoints : b.totalXP - a.totalXP)
+    .sort((a, b) => b.totalXP - a.totalXP)
+
+  const { d } = getSeasonCountdown()
+
+  if (ranked.length === 0) {
+    return (
+      <div className="eq">
+        <div className="eq-pad">
+          <div className={styles.empty}><p className="eq-muted">{t('leaderboard.empty')}</p></div>
+        </div>
+      </div>
+    )
+  }
+
+  const top3 = ranked.slice(0, 3)
+  const rest = ranked.slice(3)
+  // podium visual order: 2nd, 1st, 3rd
+  const podium = [top3[1], top3[0], top3[2]]
+  const myRank = ranked.findIndex(u => u.id === currentUser.id) + 1
+  const league = getLeague(myRank > 0 ? myRank : ranked.length)
 
   return (
-    <div className="page">
-      <h1 className="page-title">🏆 Leaderboard</h1>
+    <div className="eq">
+      <div className="eq-pad eq-stagger">
 
-      <div className={styles.tabs}>
-        <button className={`${styles.tab} ${tab === 'alltime' ? styles.tabActive : ''}`} onClick={() => setTab('alltime')}>All Time</button>
-        <button className={`${styles.tab} ${tab === 'weekly' ? styles.tabActive : ''}`} onClick={() => setTab('weekly')}>This Week</button>
-      </div>
-
-      {ranked.length === 0 ? (
-        <div className="empty-state"><p>No students yet.</p></div>
-      ) : (
-        <div className={styles.list}>
-          {ranked.map((u, i) => {
-            const lvl = calcLevel(u.totalXP)
-            const isMe = u.id === currentUser.id
-            const pts = tab === 'weekly' ? u.weeklyPoints : u.totalXP
-            return (
-              <Card key={u.id} className={`${styles.row} ${isMe ? styles.me : ''}`}>
-                <span className={styles.rank}>
-                  {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`}
-                </span>
-                <span className={styles.avatar} style={{ background: u.avatarColor }}>
-                  {u.name[0].toUpperCase()}
-                </span>
-                <div className={styles.info}>
-                  <span className={styles.name}>{u.name} {isMe && <span className={styles.youTag}>You</span>}</span>
-                  <span className={styles.sub}>Lv {lvl.level} {lvl.label} · 🔥 {u.streak}</span>
-                </div>
-                <span className={styles.xp}>{pts} {tab === 'weekly' ? 'pts' : 'XP'}</span>
-              </Card>
-            )
-          })}
+        {/* header */}
+        <div className={styles.header}>
+          <div className={styles.crown}>👑</div>
+          <h1 className={styles.title}>{t(league.labelKey)}</h1>
+          <p className={`eq-muted ${styles.sub}`}>{t('eq.topMoveUp')} · {t('eq.endsIn', { n: d })}</p>
         </div>
-      )}
+
+        {/* podium */}
+        <div className={styles.podium}>
+          {podium.map((p, idx) => p && (
+            <div key={p.id} className={styles.podiumCol}>
+              <div className={styles.medal}>{POD_MEDALS[idx]}</div>
+              <div className={styles.avatarWrap}>
+                <EqAvatar name={p.name} color={p.avatarColor} size={idx === 1 ? 58 : 48} />
+                {idx === 1 && <div className={`eq-float ${styles.winnerCrown}`}>👑</div>}
+              </div>
+              <div className={styles.podiumName}>{p.name?.split(' ')[0]}</div>
+              <div className={styles.podiumXp}>{p.totalXP.toLocaleString()}</div>
+              <div
+                className={styles.pedestal}
+                style={{
+                  height: POD_HEIGHTS[idx],
+                  background: `linear-gradient(180deg, ${POD_COLORS[idx]}, ${POD_COLORS[idx]}cc)`,
+                }}
+              >
+                {POD_RANKS[idx]}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* list: rank 4+ */}
+        {rest.length > 0 && (
+          <div className={`eq-card ${styles.list}`}>
+            {rest.map((u, k) => {
+              const isMe = u.id === currentUser.id
+              return (
+                <div key={u.id} className={`${styles.row} ${isMe ? styles.rowMe : ''}`}>
+                  <span className={styles.rank}>{k + 4}</span>
+                  <EqAvatar name={u.name} color={u.avatarColor} size={38} />
+                  <span className={`${styles.rowName} ${isMe ? styles.rowNameMe : ''}`}>
+                    {u.name}{isMe ? ` (${t('leaderboard.you')})` : ''}
+                  </span>
+                  <span className={`${styles.trend} ${u.weeklyPoints > 0 ? styles.trendUp : ''}`}>
+                    {u.weeklyPoints > 0 ? '▲' : '–'}
+                  </span>
+                  <span className={styles.rowXp}>{u.totalXP.toLocaleString()}</span>
+                </div>
+              )
+            })}
+          </div>
+        )}
+
+        {/* encouragement */}
+        {myRank > 0 && (
+          <div className={styles.footer}>
+            <span className={`eq-chip ${styles.keepChip}`}>{t('eq.keepItUp', { rank: myRank })}</span>
+          </div>
+        )}
+
+      </div>
     </div>
   )
 }

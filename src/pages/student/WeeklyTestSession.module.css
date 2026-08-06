@@ -1,0 +1,443 @@
+/* WeeklyTestSession — playful eq design (scoped inside .eq wrapper). */
+
+.page {
+  min-height: calc(100vh - 64px);
+  padding-bottom: 40px;
+}
+
+.inner {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 18px 130px;
+}
+
+/* ── Empty / submitting states ── */
+.centered {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 90px 24px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.bigEmoji {
+  font-size: 56px;
+  line-height: 1;
+  filter: drop-shadow(0 8px 12px rgba(124, 92, 252, 0.28));
+}
+
+/* ── Blocked state (anti-cheat) ── */
+.blockedCard {
+  padding: 36px 28px;
+  text-align: center;
+  border: 2px solid var(--error-soft);
+}
+
+.blockedIcon {
+  font-size: 56px;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.blockedTitle {
+  font-size: 1.5rem;
+  margin: 0 0 8px;
+  color: var(--error);
+}
+
+.blockedText {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 0 0 18px;
+  line-height: 1.5;
+}
+
+.blockedTimer {
+  cursor: default;
+  font-size: 1.05rem;
+  padding: 8px 16px;
+  background: var(--error-soft);
+  color: var(--error);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 18px;
+}
+
+.blockedWait {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  opacity: 0.75;
+}
+
+.blockedDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--error);
+  animation: wt-pulse 1.2s ease infinite;
+}
+
+/* ── Header ── */
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.headerLeft { flex: 1; min-width: 0; }
+
+.eyebrow { color: var(--primary); }
+
+.testTitle {
+  font-size: 1.45rem;
+  margin: 4px 0 2px;
+  line-height: 1.2;
+}
+
+.testDesc {
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin: 2px 0 0;
+}
+
+/* countdown chip — gold normally, error + pulse when under a minute */
+.timer {
+  cursor: default;
+  font-size: 1.18rem;
+  padding: 9px 16px;
+  background: var(--gold-soft);
+  color: #B07400;
+  box-shadow: var(--shadow-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.timerWarn {
+  background: var(--error-soft);
+  color: var(--error);
+  animation: wt-pulse 1s ease infinite;
+}
+
+@keyframes wt-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+/* time-left track */
+.timerTrack { margin-bottom: 24px; }
+
+.timerFill {
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, var(--gold), #FF9D2E);
+  transition: width 1s linear, background 0.3s;
+}
+
+.timerFillWarn { background: var(--error); }
+
+/* ── Question cards ── */
+.questions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.qBlock { padding: 20px 20px 22px; }
+
+.qMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.qNum { color: var(--primary); }
+
+.answered {
+  margin-left: auto;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--success-deep);
+  background: var(--success-soft);
+  border-radius: var(--r-pill);
+  padding: 4px 11px;
+}
+
+.qText {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.45;
+  margin-bottom: 16px;
+}
+
+/* multiple choice — quiz-style option rows */
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.optLabel {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 14px;
+  border: 2px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+  transition: all 0.15s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.optLabel:active { transform: scale(0.985); }
+.optLabel input { display: none; }
+
+.optLetter {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 700;
+  flex: none;
+  background: var(--surface-3);
+  color: var(--ink-2);
+  transition: all 0.15s ease;
+}
+
+.optText { flex: 1; min-width: 0; }
+
+.optSelected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.optSelected .optLetter { background: var(--primary); color: #fff; }
+
+/* gap fill */
+.gapWrap { margin-top: 4px; }
+
+.gapInput {
+  width: 100%;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--r);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  outline: none;
+  font-family: var(--font-body);
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+
+.gapInput:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-soft);
+}
+
+.gapInput::placeholder { color: var(--ink-3); font-weight: 600; }
+
+/* true / false — two big option buttons */
+.tfOptions {
+  display: flex;
+  gap: 12px;
+}
+
+.tfBtn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 15px 12px;
+  border: 2px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--surface);
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: center;
+  transition: all 0.15s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tfBtn:active { transform: scale(0.97); }
+.tfBtn input { display: none; }
+
+.tfSelected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+/* ── Sticky submit bar ── */
+.submitBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -8px 24px rgba(70, 45, 140, 0.08);
+  padding: 14px 18px;
+}
+
+.submitInner {
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.submitInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.submitCount {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.unansweredHint {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--error);
+}
+
+.autoBtn { width: auto; padding: 14px 26px; flex: none; }
+
+/* ── Results ── */
+.resultCard {
+  padding: 34px 26px 28px;
+  text-align: center;
+  margin-top: 14px;
+}
+
+.resultIcon { font-size: 3.2rem; line-height: 1; margin-bottom: 10px; }
+
+.resultEyebrow { color: var(--primary); margin-bottom: 4px; }
+
+.resultTitle {
+  font-size: 1.6rem;
+  margin: 0 0 18px;
+}
+
+.scoreHero {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.scoreNum {
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.scorePct { font-size: 1rem; opacity: 0.75; }
+
+.scoreSub {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0 0 24px;
+}
+
+.reviewList {
+  text-align: left;
+  margin-bottom: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.reviewItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 14px;
+  border-radius: var(--r);
+  border: 2px solid transparent;
+  font-size: 0.9rem;
+}
+
+.reviewOk  { background: var(--success-soft); border-color: rgba(31, 181, 133, 0.25); }
+.reviewBad { background: var(--error-soft);   border-color: rgba(240, 85, 107, 0.25); }
+
+.reviewIcon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  flex: none;
+  margin-top: 1px;
+}
+
+.reviewIconOk  { background: var(--success); }
+.reviewIconBad { background: var(--error); }
+
+.reviewQText {
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.reviewCorrect {
+  margin-top: 4px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.reviewCorrect strong { color: var(--success-deep); }
+
+/* ── Mobile (bottom tab bar = 48px) ── */
+@media (max-width: 768px) {
+  .submitBar {
+    bottom: 48px;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 600px) {
+  .inner { padding: 18px 14px 150px; }
+  .testTitle { font-size: 1.2rem; }
+  .timer { font-size: 1.02rem; padding: 8px 13px; }
+  .qBlock { padding: 17px 15px 19px; }
+  .resultCard { padding: 28px 16px 22px; }
+  .submitInner { gap: 10px; }
+  .autoBtn { padding: 13px 18px; font-size: 0.98rem; }
+}

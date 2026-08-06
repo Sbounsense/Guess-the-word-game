@@ -1,11 +1,21 @@
 import { useState } from 'react'
+import { useLanguage } from '../../context/LanguageContext.jsx'
 import styles from './WordGuessGame.module.css'
-import Button from '../ui/Button.jsx'
 
 const LATIN = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
 const CYRILLIC = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'.split('')
 
+const speak = (text, lang = 'en') => {
+  if (!window.speechSynthesis) return
+  window.speechSynthesis.cancel()
+  const utt = new SpeechSynthesisUtterance(text)
+  utt.lang = lang
+  utt.rate = 0.9
+  window.speechSynthesis.speak(utt)
+}
+
 export default function WordGuessGame({ card, onResult, language = 'en' }) {
+  const { t } = useLanguage()
   const [guess, setGuess] = useState('')
   const [feedback, setFeedback] = useState(null)
 
@@ -36,9 +46,17 @@ export default function WordGuessGame({ card, onResult, language = 'en' }) {
 
   return (
     <div className={styles.wrap}>
-      <div className={styles.clue}>
-        <span className={styles.clueLabel}>Definition</span>
-        <p className={styles.clueText}>{card.definition}</p>
+      <div className={`eq-card ${styles.clue}`}>
+        <span className={`eq-eyebrow ${styles.clueLabel}`}>Definition</span>
+        <div className={styles.clueRow}>
+          <p className={styles.clueText}>{card.definition}</p>
+          <button
+            type="button"
+            className={`eq-chip ${styles.speakBtn}`}
+            onClick={() => speak(card.definition, language)}
+            title="Read aloud"
+          >🔊</button>
+        </div>
       </div>
 
       <div className={styles.inputRow}>
@@ -50,25 +68,34 @@ export default function WordGuessGame({ card, onResult, language = 'en' }) {
           onKeyDown={e => e.key === 'Enter' && handleCheck()}
           autoFocus
         />
-        <Button variant="green" onClick={handleCheck} disabled={!guess.trim()}>CHECK</Button>
+        <button
+          type="button"
+          className={`eq-btn ${styles.checkBtn}`}
+          onClick={handleCheck}
+          disabled={!guess.trim()}
+        >{t('eq.check')}</button>
       </div>
 
       {feedback === 'correct' && <p className={styles.feedCorrect}>✓ Correct!</p>}
       {feedback === 'wrong' && <p className={styles.feedWrong}>✗ Try again or skip</p>}
 
-      <div className={styles.letterGrid}>
+      <div className={`eq-card ${styles.letterGrid}`}>
         {rows.map((row, ri) => (
           <div key={ri} className={styles.row}>
             {row.map(l => (
-              <button key={l} className={styles.tile} onClick={() => appendLetter(l)}>{l}</button>
+              <button key={l} type="button" className={styles.tile} onClick={() => appendLetter(l)}>{l}</button>
             ))}
           </div>
         ))}
       </div>
 
       <div className={styles.actions}>
-        <button className={styles.skipBtn} onClick={handleSkip}>Skip →</button>
-        {guess && <button className={styles.clearBtn} onClick={() => { setGuess(''); setFeedback(null) }}>Clear</button>}
+        <button type="button" className={`eq-chip ${styles.skipBtn}`} onClick={handleSkip}>Skip →</button>
+        {guess && (
+          <button type="button" className={`eq-chip ${styles.clearBtn}`} onClick={() => { setGuess(''); setFeedback(null) }}>
+            Clear
+          </button>
+        )}
       </div>
     </div>
   )

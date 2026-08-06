@@ -1,0 +1,99 @@
+/* AuthCallback — playful eq design (scoped inside .eq wrapper). */
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+}
+
+.card {
+  padding: 44px 36px 36px;
+  max-width: 420px;
+  width: 100%;
+}
+
+.cardError {
+  border: 2px solid rgba(240, 85, 107, 0.35);
+  background: linear-gradient(180deg, var(--error-soft) 0%, var(--surface) 38%);
+}
+
+.emoji {
+  font-size: 3.4rem;
+  line-height: 1;
+  margin-bottom: 14px;
+}
+
+.title {
+  font-size: 1.85rem;
+  color: var(--primary);
+  margin: 0 0 10px;
+  line-height: 1.15;
+}
+
+.titleError {
+  font-size: 1.45rem;
+  color: var(--error);
+}
+
+.welcome {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.sub {
+  margin: 0 0 26px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+/* 2.5s redirect countdown bar */
+.countTrack { height: 10px; }
+
+.countFill {
+  width: 100%;
+  animation: countdown 2.5s linear forwards;
+}
+
+@keyframes countdown {
+  from { transform: scaleX(1); transform-origin: left; }
+  to   { transform: scaleX(0); transform-origin: left; }
+}
+
+.redirecting {
+  margin: 10px 0 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* loading state */
+.owl {
+  font-size: 60px;
+  line-height: 1;
+  filter: drop-shadow(0 10px 14px rgba(124, 92, 252, 0.3));
+}
+
+.loadingText {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+/* error back-to-login link styled as ghost eq-btn */
+.backBtn {
+  display: block;
+  text-decoration: none;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .card { padding: 34px 22px 28px; }
+  .title { font-size: 1.55rem; }
+}

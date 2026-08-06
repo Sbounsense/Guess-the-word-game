@@ -1,29 +1,80 @@
-import { createContext, useContext, useState } from 'react'
-import { useData } from './DataContext.jsx'
+import { createContext, useContext, useState, useEffect, useRef } from 'react'
+import { supabase } from '../lib/supabase.js'
 import { calcSessionXP, calcSessionPoints, checkNewBadges } from '../utils/gamification.js'
 import { updateStreak } from '../utils/streaks.js'
 import { BADGE_DEFS } from '../data/badges.js'
+import { useAuth } from './AuthContext.jsx'
 
 const GamificationContext = createContext(null)
 
+const defaultStats = (userId) => ({
+  userId,
+  totalXP: 0,
+  weeklyPoints: 0,
+  currentStreak: 0,
+  longestStreak: 0,
+  lastStudyDate: null,
+  streakFreezes: 0,
+  badges: [],
+  totalCorrect: 0,
+  totalSessions: 0,
+})
+
 export function GamificationProvider({ children }) {
-  const [toast, setToast] = useState(null)
+  const { currentUser } = useAuth()
+  const [gamMap, setGamMap]     = useState({})
+  const [loading, setLoading]   = useState(false)
+  const [toast, setToast]       = useState(null)
   const [newBadges, setNewBadges] = useState([])
-  const { getUserGamification, setUserGamification, saveProgress } = useData()
 
-  const getUserStats = (userId) => getUserGamification(userId)
+  // Prevent concurrent fetch calls triggered by rapid auth state changes
+  const fetchingRef = useRef(false)
 
-  const recordSession = async (userId, { correct, total, isPerfect, deckId, mode }) => {
-    let stats = getUserGamification(userId)
+  useEffect(() => {
+    if (!currentUser) {
+      setGamMap({})
+      return
+    }
+
+    if (fetchingRef.current) return
+    fetchingRef.current = true
+    setLoading(true)
+
+    supabase.from('gamification').select('*').then(({ data, error }) => {
+      fetchingRef.current = false
+      setLoading(false)
+      if (error) {
+        console.error('[Gamification] Failed to load stats:', error.message)
+        return
+      }
+      if (data) {
+        const map = {}
+        data.forEach(row => { map[row.userId] = { ...row, badges: row.badges || [] } })
+        setGamMap(map)
+      }
+    }).catch(err => {
+      fetchingRef.current = false
+      setLoading(false)
+      console.error('[Gamification] Unexpected fetch error:', err)
+    })
+  }, [currentUser])
+
+  const getUserStats = (userId) => gamMap[userId] || defaultStats(userId)
+
+  const recordSession = async (userId, { correct, total, isPerfect }) => {
+    let stats = { ...getUserStats(userId) }
     stats = updateStreak(stats)
 
-    const xp  = calcSessionXP(correct, total)
+    // isFirstSession: the user has never completed a session before
+    const isFirstSession = (stats.totalSessions || 0) === 0
+    const xp  = calcSessionXP(correct, total, isFirstSession)
     const pts = calcSessionPoints(correct, total)
 
     stats.totalXP      = (stats.totalXP      || 0) + xp
     stats.weeklyPoints = (stats.weeklyPoints  || 0) + pts
     stats.totalCorrect = (stats.totalCorrect  || 0) + correct
-    stats.totalSessions= (stats.totalSessions || 0) + 1
+    stats.totalSessions = (stats.totalSessions || 0) + 1
+    // Ephemeral flag used only by badge conditions in this call; never persisted
     stats._lastSessionPerfect = isPerfect
 
     const earned = checkNewBadges(stats, BADGE_DEFS)
@@ -32,17 +83,17 @@ export function GamificationProvider({ children }) {
       setNewBadges(earned)
     }
 
-    await setUserGamification(userId, stats)
+    const { _lastSessionPerfect, ...statsToSave } = stats
+    const { error } = await supabase
+      .from('gamification')
+      .upsert({ ...statsToSave, userId })
+    if (error) {
+      console.error('[Gamification] Failed to save session:', error.message)
+      // Still update local state so the UI reflects the session immediately;
+      // the next successful save will persist the correct values.
+    }
 
-    await saveProgress({
-      userId,
-      deckId,
-      sessionDate: new Date().toISOString().slice(0, 10),
-      score: correct,
-      total,
-      xpEarned: xp,
-      mode,
-    })
+    setGamMap(prev => ({ ...prev, [userId]: { ...statsToSave, badges: statsToSave.badges || [] } }))
 
     setToast({ xp, pts })
     setTimeout(() => setToast(null), 2500)
@@ -52,8 +103,10 @@ export function GamificationProvider({ children }) {
 
   const dismissBadges = () => setNewBadges([])
 
+  const getAllStats = () => gamMap
+
   return (
-    <GamificationContext.Provider value={{ getUserStats, recordSession, toast, newBadges, dismissBadges }}>
+    <GamificationContext.Provider value={{ getUserStats, getAllStats, recordSession, loading, toast, newBadges, dismissBadges }}>
       {children}
     </GamificationContext.Provider>
   )

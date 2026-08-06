@@ -15,10 +15,10 @@ export default function SubjectManager() {
 
   const subjects = getSubjects()
 
-  const handleAdd = (e) => {
+  const handleAdd = async (e) => {
     e.preventDefault()
     if (!label.trim()) return
-    saveSubject({ id: genId('subj'), label: label.trim(), icon, color })
+    await saveSubject({ id: genId('subj'), label: label.trim(), icon, color })
     setLabel('')
     setIcon('📚')
   }

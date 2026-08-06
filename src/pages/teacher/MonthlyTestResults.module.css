@@ -1,0 +1,186 @@
+.back {
+  background: none; border: none;
+  color: var(--outline); cursor: pointer;
+  font-size: 0.875rem; padding: 4px 0;
+  margin-bottom: 8px; display: block;
+  transition: color 0.15s;
+}
+.back:hover { color: var(--on-surface); }
+
+/* Summary bar */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.summaryCard {
+  background: var(--surface-low);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: var(--radius-xl);
+  padding: 16px 20px;
+  text-align: center;
+}
+.summaryVal {
+  font-family: var(--font-head);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.summaryLabel {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--outline);
+  font-weight: 600;
+}
+
+/* Sections */
+.section { margin-bottom: 36px; }
+.sectionTitle {
+  font-family: var(--font-head);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--on-surface);
+  margin: 0 0 6px 0;
+}
+.sectionSub { font-size: 0.8rem; color: var(--outline); margin: 0 0 14px 0; }
+
+/* Section performance grid */
+.sectionPerfGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+.sectionPerfCard {
+  background: var(--surface-low);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.sectionPerfName {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--on-surface);
+  margin-bottom: 10px;
+}
+.sectionPerfBar {
+  height: 8px;
+  background: var(--surface);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.sectionPerfFill { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+.sectionPerfMeta { display: flex; justify-content: space-between; align-items: center; }
+.sectionPerfScore { font-size: 0.88rem; font-weight: 700; }
+.sectionPerfQs { font-size: 0.75rem; color: var(--outline); }
+
+/* Question list */
+.qList { display: flex; flex-direction: column; gap: 12px; }
+.qRow {
+  background: var(--surface-low);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.qHead { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.qNum {
+  font-size: 0.72rem; font-weight: 800;
+  color: var(--primary-dim); background: rgba(160,120,255,0.1);
+  padding: 2px 8px; border-radius: 20px; white-space: nowrap; flex-shrink: 0;
+}
+.qType {
+  font-size: 0.72rem; color: var(--outline);
+  background: var(--surface); border: 1px solid var(--outline-var);
+  padding: 2px 8px; border-radius: 20px; white-space: nowrap; flex-shrink: 0;
+}
+.qText { font-size: 0.9rem; color: var(--on-surface); font-weight: 500; flex: 1; }
+.qAnswer { font-size: 0.82rem; color: var(--outline); margin-bottom: 8px; }
+.qAnswer strong { color: #4eda78; }
+
+.errorBar { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.errorBarTrack {
+  flex: 1; height: 6px;
+  background: var(--surface); border-radius: 3px; overflow: hidden;
+}
+.errorBarFill { height: 100%; border-radius: 3px; transition: width 0.4s; }
+.errorPct { font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+
+.wrongAnswers { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.wrongLabel { font-size: 0.75rem; color: var(--outline); }
+.wrongChip {
+  font-size: 0.75rem; background: rgba(255,68,68,0.08);
+  border: 1px solid rgba(255,68,68,0.2); color: var(--on-surface-2);
+  padding: 2px 8px; border-radius: 20px;
+}
+
+/* Student list */
+.studentList { display: flex; flex-direction: column; gap: 10px; }
+.studentCard {}
+
+.studentRow {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; background: none; border: none;
+  cursor: pointer; padding: 12px 16px; text-align: left;
+  font-family: var(--font-body);
+  flex-wrap: wrap;
+}
+
+.rank {
+  font-size: 0.75rem; font-weight: 800;
+  color: var(--outline); min-width: 28px;
+}
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 0.85rem; color: #fff; flex-shrink: 0;
+}
+
+.studentMeta { flex: 1; min-width: 0; }
+.studentName { font-size: 0.9rem; font-weight: 600; color: var(--on-surface); }
+.sectionChips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; }
+.sectionChip {
+  font-size: 0.7rem; font-weight: 600;
+  background: var(--surface-low); border: 1px solid var(--outline-var);
+  border-radius: 20px; padding: 1px 7px; color: var(--outline);
+}
+
+.scoreBar { width: 80px; }
+.scoreTrack { height: 5px; background: var(--surface-low); border-radius: 3px; overflow: hidden; }
+.scoreFill { height: 100%; border-radius: 3px; transition: width 0.4s; }
+.scorePct { font-size: 0.88rem; font-weight: 800; min-width: 38px; text-align: right; }
+.timeTaken { font-size: 0.78rem; color: var(--outline); white-space: nowrap; }
+.chevron { font-size: 0.7rem; color: var(--outline); margin-left: 4px; }
+
+/* Expanded breakdown */
+.breakdown { padding: 0 16px 14px; }
+.bSection { margin-bottom: 12px; }
+.bSectionTitle {
+  font-size: 0.72rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--primary-dim); margin-bottom: 6px;
+}
+.bRow {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 8px 10px; border-radius: 8px; margin-bottom: 4px; font-size: 0.82rem;
+}
+.bOk  { background: rgba(78,218,120,0.07); border: 1px solid rgba(78,218,120,0.18); }
+.bBad { background: rgba(255,68,68,0.06);  border: 1px solid rgba(255,68,68,0.18);  }
+.bIcon { font-size: 0.9rem; flex-shrink: 0; margin-top: 1px; }
+.bContent { flex: 1; min-width: 0; }
+.bQ { color: var(--on-surface); font-weight: 500; margin-bottom: 3px; line-height: 1.4; }
+.bA { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.bLabel { font-size: 0.75rem; color: var(--outline); }
+.bCorrectAns { font-size: 0.78rem; color: #4eda78; font-weight: 600; }
+.bWrongAns   { font-size: 0.78rem; color: var(--error, #f55); font-weight: 600; }
+
+@media (max-width: 700px) {
+  .summary { grid-template-columns: repeat(2, 1fr); }
+  .sectionPerfGrid { grid-template-columns: 1fr; }
+  .scoreBar { display: none; }
+  .timeTaken { display: none; }
+}

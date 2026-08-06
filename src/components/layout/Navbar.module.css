@@ -1,45 +1,87 @@
+/* ── Top header ── */
 .nav {
-  background: var(--surface);
-  border-bottom: 1.5px solid var(--border);
-  box-shadow: var(--shadow);
-  position: sticky;
+  background: rgba(13,11,19,0.96);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
   z-index: 100;
 }
 
 .inner {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 0 16px;
-  height: 58px;
+  padding: 0 var(--sp-md);
+  height: 64px;
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: var(--sp-lg);
 }
 
 .logo {
-  font-size: 1.1rem;
+  font-family: var(--font-head);
+  font-size: 1.2rem;
   font-weight: 800;
-  color: var(--red);
+  background: linear-gradient(135deg, var(--primary), var(--tertiary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-decoration: none;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   flex-shrink: 0;
+  transition: opacity 0.15s;
 }
+.logo:hover { opacity: 0.85; }
 
+/* Desktop nav links */
 .links {
   display: flex;
-  gap: 4px;
+  gap: 2px;
   flex: 1;
 }
 
 .link {
-  padding: 6px 12px;
+  padding: 6px 13px;
   border-radius: var(--radius-sm);
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   font-weight: 500;
-  color: var(--text-muted);
-  transition: background 0.15s, color 0.15s;
+  color: var(--on-surface-2);
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s, transform 0.15s;
 }
-
-.link:hover { background: var(--bg); color: var(--text); }
+.link:hover {
+  background: var(--surface-high);
+  color: var(--on-surface);
+  transform: translateY(-1px);
+}
+.linkActive {
+  background: rgba(160,120,255,0.14);
+  color: var(--primary);
+  font-weight: 600;
+  position: relative;
+}
+.linkActive::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--primary-deep), var(--primary-dim));
+  border-radius: 2px;
+}
+.linkActive:hover {
+  background: rgba(160,120,255,0.2);
+  color: var(--primary);
+}
 
 .right {
   display: flex;
@@ -50,58 +92,235 @@
 
 .xpChip {
   display: flex;
-  gap: 8px;
   align-items: center;
-  font-size: 0.8rem;
-}
-
-.flame { font-size: 0.8rem; }
-
-.level {
-  background: var(--red);
-  color: #fff;
-  padding: 2px 8px;
-  border-radius: 99px;
-  font-size: 0.72rem;
+  gap: 6px;
+  background: var(--surface-high);
+  border: 1px solid rgba(77,142,255,0.2);
+  border-radius: var(--radius-full);
+  padding: 4px 12px;
+  font-size: 0.78rem;
   font-weight: 700;
+  color: var(--tertiary);
+  box-shadow: 0 0 12px rgba(77,142,255,0.2);
 }
 
 .avatar {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
+  font-family: var(--font-head);
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   color: #fff;
+  text-decoration: none;
   flex-shrink: 0;
+  border: 2px solid rgba(255,255,255,0.18);
+  box-shadow: 0 0 12px rgba(160,120,255,0.3);
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+.avatar:hover {
+  border-color: var(--primary-dim);
+  box-shadow: 0 0 18px rgba(160,120,255,0.5);
 }
 
 .name {
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   font-weight: 600;
+  color: var(--on-surface-2);
   max-width: 100px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.langBtn {
+  background: transparent;
+  border: 1px solid var(--outline-var);
+  border-radius: var(--radius-sm);
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  color: var(--on-surface-2);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: var(--font-body);
+  flex-shrink: 0;
+}
+.langBtn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: rgba(160,120,255,0.1);
+}
+
 .logout {
-  background: none;
-  border: 1.5px solid var(--border);
+  background: transparent;
+  border: 1px solid var(--outline-var);
   border-radius: var(--radius-sm);
   padding: 5px 12px;
   font-size: 0.8rem;
-  color: var(--text-muted);
+  color: var(--outline);
   cursor: pointer;
-  transition: background 0.15s;
+  transition: all 0.15s;
+  font-family: var(--font-body);
+}
+.logout:hover {
+  border-color: var(--error);
+  color: var(--error);
+  background: rgba(255,180,171,0.08);
 }
 
-.logout:hover { background: var(--bg); }
+/* ── Student light theme (eq palette) ──
+   Navbar lives OUTSIDE the .eq scope, so eq colors are hardcoded here.
+   Every rule is gated on .navLight (applied only when role === 'student'),
+   so teacher/admin keep the dark Lumina navbar untouched. */
+.nav.navLight {
+  background: rgba(255,255,255,0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid #EBE6F7;
+}
 
-@media (max-width: 600px) {
-  .links { display: none; }
-  .name { display: none; }
+.navLight .logo {
+  font-family: 'Fredoka', system-ui, sans-serif;
+  background: none;
+  -webkit-text-fill-color: #2B2547;
+  color: #2B2547;
+}
+.navLight .logoAccent {
+  color: #7C5CFC;
+  -webkit-text-fill-color: #7C5CFC;
+}
+
+.navLight .link {
+  font-family: 'Nunito', system-ui, sans-serif;
+  font-weight: 700;
+  color: #6E6790;
+  border-radius: 999px;
+}
+.navLight .link:hover {
+  background: #EEE9FF;
+  color: #7C5CFC;
+}
+.navLight .linkActive,
+.navLight .linkActive:hover {
+  background: #EEE9FF;
+  color: #7C5CFC;
+  font-weight: 800;
+}
+.navLight .linkActive::after { display: none; }
+
+.navLight .xpChip {
+  background: #FFF1CF;
+  border: 1px solid #FFF1CF;
+  color: #FFB020;
+  box-shadow: none;
+}
+
+.navLight .avatar {
+  border-color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(124,92,252,0.25);
+}
+.navLight .avatar:hover {
+  border-color: #7C5CFC;
+  box-shadow: 0 2px 12px rgba(124,92,252,0.4);
+}
+
+.navLight .name { color: #2B2547; }
+
+.navLight .langBtn,
+.navLight .logout {
+  background: #FFFFFF;
+  border: 1px solid #DED7F0;
+  color: #6E6790;
+}
+.navLight .langBtn:hover {
+  border-color: #7C5CFC;
+  color: #7C5CFC;
+  background: #EEE9FF;
+}
+.navLight .logout:hover {
+  border-color: #A39CC0;
+  color: #2B2547;
+  background: #F1ECFB;
+}
+
+/* ── Bottom tab bar — mobile only ── */
+.bottomNav {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .links   { display: none; }
+  .name    { display: none; }
+  .xpChip  { display: none; }
+
+  .bottomNav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 48px;
+    background: rgba(10,8,16,0.97);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-top: 1px solid rgba(255,255,255,0.07);
+    z-index: 200;
+    justify-content: space-around;
+    align-items: center;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .tab {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--outline);
+    text-decoration: none;
+    transition: color 0.15s;
+    position: relative;
+    opacity: 0.6;
+  }
+  .tab:hover { opacity: 0.9; }
+  .tabIcon { font-size: 1.25rem; line-height: 1; }
+  .tabLabel { display: none; }
+  .tabActive { color: var(--primary); opacity: 1; }
+  .tabActive::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 18px;
+    height: 2px;
+    background: var(--primary);
+    border-radius: 2px 2px 0 0;
+  }
+
+  /* Student light bottom bar — eq theme (hardcoded, outside .eq scope) */
+  .bottomNav.navLight {
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid #EBE6F7;
+  }
+
+  /* Student tabs — eq redesign: icons only, primary-soft pill behind active icon.
+     Hardcoded colors: navbar sits outside the .eq scope. */
+  .iconPill {
+    width: 50px;
+    height: 30px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .tabEq { opacity: 1; color: #A39CC0; }
+  .tabEq.tabActive { color: #7C5CFC; }
+  .tabEq.tabActive::after { display: none; }
+  .tabEq.tabActive .iconPill { background: #EEE9FF; }
 }

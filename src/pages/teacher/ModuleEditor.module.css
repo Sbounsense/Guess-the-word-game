@@ -1,36 +1,72 @@
-.back { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.9rem; padding: 4px 0; margin-bottom: 8px; display: block; }
+.back {
+  background: none;
+  border: none;
+  color: var(--outline);
+  cursor: pointer;
+  font-size: 0.875rem;
+  padding: 4px 0;
+  margin-bottom: 8px;
+  display: block;
+  transition: color 0.15s;
+}
+.back:hover { color: var(--on-surface); }
 
 .fieldGroup { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
 
-.field { display: flex; flex-direction: column; gap: 4px; }
-
-.label { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); }
-
-.input, .select {
-  padding: 9px 12px;
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-sm);
-  font-size: 0.9rem;
-  outline: none;
-  background: var(--surface);
-  font-family: var(--font);
+.label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--on-surface-2);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
-.input:focus, .select:focus { border-color: var(--red); }
+.input, .select {
+  padding: 10px 14px;
+  background: var(--surface-low);
+  border: 1px solid var(--outline-var);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  color: var(--on-surface);
+  outline: none;
+  font-family: var(--font-body);
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+
+.input:focus, .select:focus {
+  border-color: var(--primary-dim);
+  box-shadow: 0 0 0 3px rgba(208,188,255,0.15);
+}
+
+.input::placeholder { color: var(--outline); }
+
+.select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23958ea0' d='M0 0l6 8 6-8z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
 
 .studentList { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 
 .studentChk {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-sm);
+  gap: 8px;
+  padding: 7px 12px;
+  border: 1px solid var(--outline-var);
+  border-radius: var(--radius-full);
   cursor: pointer;
   font-size: 0.85rem;
   font-weight: 500;
+  color: var(--on-surface-2);
+  transition: all 0.15s;
+  user-select: none;
 }
+
+.studentChk:has(input:checked) {
+  border-color: var(--primary-dim);
+  background: rgba(208,188,255,0.1);
+  color: var(--primary);
+}
+
+.studentChk input { accent-color: var(--primary-dim); }
 
 .sAvatar {
   width: 22px;
@@ -42,54 +78,68 @@
   font-weight: 700;
   font-size: 0.7rem;
   color: #fff;
+  flex-shrink: 0;
 }
 
-.noStudents { color: var(--text-muted); font-size: 0.85rem; }
+.noStudents { color: var(--outline); font-size: 0.85rem; }
 
 .formActions { display: flex; gap: 12px; }
 
 .lessonList { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
 
-.lessonRow { display: flex; align-items: center; gap: 12px; padding: 10px 16px; }
+.lessonRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px !important;
+}
 
 .lessonNum {
-  width: 24px;
-  height: 24px;
-  background: var(--red);
-  color: #fff;
+  width: 26px;
+  height: 26px;
+  background: rgba(208,188,255,0.15);
+  color: var(--primary);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
   flex-shrink: 0;
 }
 
-.lessonTitle { flex: 1; font-weight: 600; }
+.lessonTitle {
+  flex: 1;
+  font-weight: 600;
+  color: var(--on-surface);
+}
 
 .lessonActions { display: flex; gap: 6px; }
 
 .editBtn {
-  background: none;
-  border: 1.5px solid var(--border);
-  padding: 4px 10px;
+  background: transparent;
+  border: 1px solid var(--outline-var);
   border-radius: var(--radius-sm);
+  padding: 4px 10px;
   font-size: 0.78rem;
+  color: var(--on-surface-2);
   cursor: pointer;
+  transition: all 0.15s;
 }
 
-.editBtn:hover { border-color: var(--red); }
+.editBtn:hover { border-color: var(--primary-dim); color: var(--primary); }
 
 .delBtn {
   background: none;
   border: none;
-  color: var(--text-muted);
+  color: var(--outline);
   cursor: pointer;
   font-size: 0.9rem;
   padding: 4px 6px;
+  border-radius: 4px;
+  transition: color 0.15s;
 }
 
-.delBtn:hover { color: var(--red); }
+.delBtn:hover { color: var(--error); }
 
 .addLesson { display: flex; gap: 10px; }

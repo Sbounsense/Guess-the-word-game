@@ -1,0 +1,251 @@
+.back {
+  background: none;
+  border: none;
+  color: var(--outline);
+  cursor: pointer;
+  font-size: 0.875rem;
+  padding: 4px 0;
+  margin-bottom: 8px;
+  display: block;
+  transition: color 0.15s;
+}
+.back:hover { color: var(--on-surface); }
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  background: rgba(160,120,255,0.15);
+  color: var(--primary-dim);
+  border-radius: 20px;
+  padding: 3px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.due {
+  font-size: 0.85rem;
+  color: var(--secondary, #ffb95f);
+}
+
+.stat {
+  font-size: 0.85rem;
+  color: var(--on-surface-2);
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--outline-var);
+  margin-bottom: 20px;
+}
+
+.tab {
+  background: none;
+  border: none;
+  color: var(--on-surface-2);
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 10px 16px;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+}
+.tab:hover { color: var(--on-surface); }
+.tabActive {
+  color: var(--primary-dim);
+  border-bottom-color: var(--primary-dim);
+}
+
+/* Submission cards */
+.submissionList { display: flex; flex-direction: column; gap: 16px; }
+
+.submissionCard { display: flex; flex-direction: column; gap: 14px; }
+
+.submissionHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sAvatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.studentInfo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.studentName {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--on-surface);
+}
+
+.submittedAt {
+  font-size: 0.78rem;
+  color: var(--on-surface-2);
+}
+
+.gradeBadge {
+  background: rgba(160,120,255,0.15);
+  color: var(--primary-dim);
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+/* Answer blocks */
+.answerBlock {
+  background: var(--surface-low);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.answerLabel {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--on-surface-2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.answerText {
+  font-size: 0.92rem;
+  color: var(--on-surface);
+  line-height: 1.6;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.submissionImg {
+  max-width: 100%;
+  max-height: 360px;
+  border-radius: 8px;
+  object-fit: contain;
+  display: block;
+}
+
+.audio {
+  width: 100%;
+  margin-top: 4px;
+}
+
+/* Quiz */
+.quizRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--outline-var);
+  font-size: 0.88rem;
+}
+.quizRow:last-child { border-bottom: none; }
+
+.correct { color: #4caf50; font-weight: 700; }
+.wrong   { color: #f44; font-weight: 700; }
+
+.quizQ { color: var(--on-surface); flex: 1; }
+.quizA { color: var(--on-surface-2); font-style: italic; }
+
+/* Feedback */
+.feedbackBlock {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  font-size: 0.88rem;
+}
+.feedbackText { color: var(--on-surface-2); font-style: italic; }
+
+/* Grade form */
+.gradeForm {
+  border-top: 1px solid var(--outline-var);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gradeRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.gradeLabel {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--on-surface-2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  min-width: 90px;
+}
+
+.gradeInput {
+  width: 80px;
+  background: var(--surface-low);
+  border: 1px solid var(--outline-var);
+  border-radius: 8px;
+  color: var(--on-surface);
+  padding: 6px 10px;
+  font-size: 0.9rem;
+  font-family: var(--font-body);
+  outline: none;
+}
+.gradeInput:focus { border-color: var(--primary-dim); }
+
+.feedbackInput {
+  flex: 1;
+  background: var(--surface-low);
+  border: 1px solid var(--outline-var);
+  border-radius: 8px;
+  color: var(--on-surface);
+  padding: 6px 12px;
+  font-size: 0.9rem;
+  font-family: var(--font-body);
+  outline: none;
+}
+.feedbackInput:focus { border-color: var(--primary-dim); }
+
+/* Pending */
+.pendingList { display: flex; flex-direction: column; gap: 10px; }
+
+.pendingCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pendingName {
+  flex: 1;
+  font-size: 0.95rem;
+  color: var(--on-surface);
+}
+
+.pendingBadge {
+  font-size: 0.78rem;
+  color: var(--secondary, #ffb95f);
+  font-weight: 600;
+}

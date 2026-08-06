@@ -27,21 +27,36 @@ export function calcLevel(totalXP) {
 }
 
 export function calcSessionXP(correct, total, isFirstSession = false) {
-  let xp = correct * 5
-  if (correct === total && total >= 5) xp += 30
+  // Guard against negative or non-numeric inputs
+  const safeCorrect = Math.max(0, correct || 0)
+  const safeTotal   = Math.max(0, total   || 0)
+
+  let xp = safeCorrect * 5
+  // Perfect-session bonus only applies when there are cards to answer
+  if (safeTotal >= 5 && safeCorrect === safeTotal) xp += 30
   if (isFirstSession) xp += 10
   return xp
 }
 
 export function calcSessionPoints(correct, total) {
-  let pts = correct * 10
-  if (correct === total && total >= 5) pts += 50
+  const safeCorrect = Math.max(0, correct || 0)
+  const safeTotal   = Math.max(0, total   || 0)
+
+  let pts = safeCorrect * 10
+  if (safeTotal >= 5 && safeCorrect === safeTotal) pts += 50
   return pts
 }
 
 export function checkNewBadges(stats, badgeDefs) {
+  // Guard: badges may be undefined on a freshly-created stats object
+  const earnedBadges = stats.badges || []
   return badgeDefs.filter(b => {
-    if (stats.badges.includes(b.id)) return false
-    return b.condition(stats)
+    if (earnedBadges.includes(b.id)) return false
+    try {
+      return b.condition(stats)
+    } catch {
+      // If a badge condition throws (e.g. references a missing field), skip it
+      return false
+    }
   }).map(b => b.id)
 }

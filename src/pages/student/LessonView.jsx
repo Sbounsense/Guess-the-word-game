@@ -1,110 +1,120 @@
 import { useParams, useNavigate } from 'react-router-dom'
 import { useData } from '../../context/DataContext.jsx'
-import { useAuth } from '../../context/AuthContext.jsx'
-import { toEmbedUrl } from '../../utils/embedUrl.js'
-import Button from '../../components/ui/Button.jsx'
-import Card from '../../components/ui/Card.jsx'
+import { useLanguage } from '../../context/LanguageContext.jsx'
 import AiTeacher from '../../components/ai/AiTeacher.jsx'
 import styles from './LessonView.module.css'
 
+const YOUTUBE_ID_RE = /^[a-zA-Z0-9_-]{11}$/
+
+function extractYoutubeId(url) {
+  if (!url) return null
+  try {
+    const u = new URL(url)
+    let id = null
+    if (u.hostname === 'youtu.be') id = u.pathname.slice(1).split('/')[0]
+    else if (u.hostname.includes('youtube.com')) id = u.searchParams.get('v')
+    return id && YOUTUBE_ID_RE.test(id) ? id : null
+  } catch { return null }
+}
+
 export default function LessonView() {
   const { moduleId, lessonId } = useParams()
-  const { getLessons, getDeck, getCompletions, completeLesson } = useData()
-  const { currentUser } = useAuth()
+  const { getLessons, getDeck } = useData()
+  const { t } = useLanguage()
   const navigate = useNavigate()
 
   const lesson = getLessons().find(l => l.id === lessonId)
-  if (!lesson) return <div className="page"><p>Lesson not found.</p></div>
-
-  const deck = lesson.deckId ? getDeck(lesson.deckId) : null
-  const completions = getCompletions(currentUser.id)
-  const isComplete = completions.some(c => c.lessonId === lessonId)
-
-  const embedUrl = toEmbedUrl(lesson.videoUrl)
-
-  const paragraphs = lesson.content?.split('\n').filter(Boolean) || []
-
-  const handleComplete = () => {
-    completeLesson(currentUser.id, lessonId)
+  if (!lesson) {
+    return (
+      <div className="eq">
+        <div className="eq-pad">
+          <div className={styles.notFound}>{t('lesson.notFound')}</div>
+        </div>
+      </div>
+    )
   }
 
+  const deck = lesson.deckId ? getDeck(lesson.deckId) : null
+  const youtubeId = extractYoutubeId(lesson.youtube_url)
+  const pdfs = lesson.pdf_attachments || []
+
+  const paragraphs = (lesson.content || '').split('\n').filter(Boolean)
+
   return (
-    <div className="page">
-      <button className={styles.back} onClick={() => navigate(`/modules/${moduleId}`)}>← Module</button>
-      <div className={styles.titleRow}>
-        <h1 className="page-title" style={{ marginBottom: 0 }}>{lesson.title}</h1>
-        {isComplete && <span className={styles.completedBadge}>✓ Completed</span>}
-      </div>
+    <div className="eq">
+      <div className="eq-pad eq-stagger">
+        <button className={`eq-chip ${styles.back}`} onClick={() => navigate(`/modules/${moduleId}`)}>
+          {t('lesson.module')}
+        </button>
+        <h1 className={styles.pageTitle}>{lesson.title}</h1>
 
-      {embedUrl && (
-        <div className={styles.videoWrap}>
-          <div className={styles.videoLabel}>Video Lesson</div>
-          <div className={styles.videoFrame}>
-            <iframe
-              src={embedUrl}
-              title="Video lesson"
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
-          </div>
+        {/* Lesson content */}
+        <div className={`eq-card ${styles.content}`}>
+          {paragraphs.map((p, i) => {
+            if (p.startsWith('**') && p.endsWith('**')) {
+              return <h3 key={i} className={styles.heading}>{p.slice(2, -2)}</h3>
+            }
+            if (p.startsWith('- ')) {
+              return <li key={i} className={styles.li}>{p.slice(2)}</li>
+            }
+            return <p key={i} className={styles.para}>{p}</p>
+          })}
         </div>
-      )}
 
-      <Card className={styles.content}>
-        {paragraphs.map((p, i) => {
-          if (p.startsWith('**') && p.endsWith('**')) {
-            return <h3 key={i} className={styles.heading}>{p.slice(2, -2)}</h3>
-          }
-          if (p.startsWith('- ')) {
-            return <li key={i} className={styles.li}>{p.slice(2)}</li>
-          }
-          return <p key={i} className={styles.para}>{p}</p>
-        })}
-      </Card>
+        <AiTeacher lessonTitle={lesson.title} lessonContent={lesson.content} />
 
-      <AiTeacher lessonTitle={lesson.title} lessonContent={lesson.content} />
-
-      {lesson.pdfUrl && (
-        <Card className={styles.pdfCard}>
-          <span className={styles.pdfIcon}>📄</span>
-          <div className={styles.pdfInfo}>
-            <div className={styles.pdfTitle}>PDF Attachment</div>
-            <button
-              className={styles.pdfBtn}
-              onClick={() => window.open(lesson.pdfUrl, '_blank')}
-            >
-              View / Download PDF
-            </button>
-          </div>
-        </Card>
-      )}
-
-      {deck && (
-        <Card className={styles.practiceCard}>
-          <div className={styles.practiceInfo}>
-            <span className={styles.practiceIcon}>📖</span>
-            <div>
-              <div className={styles.practiceTitle}>Practice Deck: {deck.title}</div>
-              <div className={styles.practiceCount}>{deck.cards.length} cards</div>
+        {/* YouTube embed */}
+        {youtubeId && (
+          <div className={styles.videoSection}>
+            <h3 className={styles.sectionTitle}>{t('lesson.video')}</h3>
+            <div className={styles.videoWrapper}>
+              <iframe
+                src={`https://www.youtube.com/embed/${youtubeId}`}
+                title={lesson.title}
+                frameBorder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className={styles.videoFrame}
+              />
             </div>
           </div>
-          <Button
-            variant="primary"
-            onClick={() => navigate(`/study/${deck.id}?from=/modules/${moduleId}/lessons/${lessonId}`)}
-          >
-            Study Deck →
-          </Button>
-        </Card>
-      )}
+        )}
 
-      {!isComplete && (
-        <div className={styles.completeWrap}>
-          <Button variant="primary" onClick={handleComplete}>
-            ✓ Mark as Complete
-          </Button>
-        </div>
-      )}
+        {/* PDF materials */}
+        {pdfs.length > 0 && (
+          <div className={styles.pdfSection}>
+            <h3 className={styles.sectionTitle}>{t('lesson.materials')}</h3>
+            <div className={styles.pdfList}>
+              {pdfs.map(p => (
+                <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className={`eq-card eq-tap ${styles.pdfLink}`}>
+                  <span className={styles.pdfTile}>📄</span>
+                  <span className={styles.pdfName}>{p.name}</span>
+                  <span className={styles.pdfDownload}>{t('lesson.download')}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Practice deck */}
+        {deck && (
+          <div className={`eq-card ${styles.practiceCard}`}>
+            <div className={styles.practiceInfo}>
+              <span className={styles.practiceTile}>📖</span>
+              <div className={styles.practiceText}>
+                <div className={styles.practiceTitle}>{t('lesson.practiceDeck', { title: deck.title })}</div>
+                <div className={styles.practiceCount}>{t('lesson.cardsCount', { n: (deck.cards || []).length })}</div>
+              </div>
+            </div>
+            <button
+              className="eq-btn"
+              onClick={() => navigate(`/study/${deck.id}?from=/modules/${moduleId}/lessons/${lessonId}`)}
+            >
+              {t('lesson.studyDeck')}
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   )
 }

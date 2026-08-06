@@ -1,0 +1,357 @@
+.back {
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-size: 0.88rem;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 16px;
+  display: inline-block;
+  font-family: var(--font-body);
+}
+.back:hover { opacity: 0.8; }
+
+/* ── Summary cards ── */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+@media (max-width: 600px) {
+  .summary { grid-template-columns: repeat(2, 1fr); }
+}
+
+.summaryCard {
+  background: var(--surface-low);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--radius-md);
+  padding: 20px 16px;
+  text-align: center;
+}
+
+.summaryVal {
+  font-family: var(--font-head);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.summaryLabel {
+  font-size: 0.8rem;
+  color: var(--outline);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ── Sections ── */
+.section {
+  margin-bottom: 36px;
+}
+
+.sectionTitle {
+  font-family: var(--font-head);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--on-surface);
+  margin-bottom: 6px;
+}
+
+.sectionSub {
+  font-size: 0.82rem;
+  color: var(--outline);
+  margin-bottom: 16px;
+}
+
+/* ── Question list ── */
+.qList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.qRow {
+  background: var(--surface-low);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+}
+
+.qHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.qNum {
+  font-family: var(--font-head);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--primary);
+  background: rgba(160,120,255,0.12);
+  border-radius: 6px;
+  padding: 2px 8px;
+  flex-shrink: 0;
+}
+
+.qType {
+  font-size: 0.72rem;
+  color: var(--outline);
+  background: var(--surface-high);
+  border-radius: 4px;
+  padding: 2px 7px;
+  text-transform: capitalize;
+  flex-shrink: 0;
+}
+
+.qText {
+  font-size: 0.9rem;
+  color: var(--on-surface);
+  font-weight: 500;
+  flex: 1;
+}
+
+.qAnswer {
+  font-size: 0.8rem;
+  color: var(--outline);
+  margin-bottom: 10px;
+}
+
+.qAnswer strong {
+  color: #6ee7b7;
+}
+
+.errorBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.errorBarTrack {
+  flex: 1;
+  height: 6px;
+  background: var(--surface-high);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.errorBarFill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.6s ease;
+}
+
+.errorPct {
+  font-size: 0.82rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  min-width: 100px;
+  text-align: right;
+}
+
+.wrongAnswers {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.wrongLabel {
+  font-size: 0.75rem;
+  color: var(--outline);
+}
+
+.wrongChip {
+  font-size: 0.75rem;
+  background: rgba(255,107,107,0.12);
+  color: #ff9a9a;
+  border: 1px solid rgba(255,107,107,0.25);
+  border-radius: 6px;
+  padding: 2px 8px;
+}
+
+/* ── Student list ── */
+.studentList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.studentCard {
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.studentRow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  font-family: var(--font-body);
+  text-align: left;
+  transition: background 0.15s;
+}
+.studentRow:hover { background: rgba(255,255,255,0.03); }
+
+.rank {
+  font-size: 0.75rem;
+  color: var(--outline);
+  min-width: 24px;
+  text-align: center;
+}
+
+.avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.studentName {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--on-surface);
+  min-width: 100px;
+  flex: 1;
+}
+
+.scoreBar {
+  flex: 1;
+  max-width: 160px;
+}
+
+.scoreTrack {
+  height: 6px;
+  background: var(--surface-high);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.scoreFill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+
+.scorePct {
+  font-family: var(--font-head);
+  font-size: 1rem;
+  font-weight: 800;
+  min-width: 44px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.correct {
+  font-size: 0.78rem;
+  color: var(--outline);
+  min-width: 44px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.timeTaken {
+  font-size: 0.78rem;
+  color: var(--outline);
+  min-width: 48px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.chevron {
+  font-size: 0.7rem;
+  color: var(--outline);
+  flex-shrink: 0;
+}
+
+/* ── Per-student breakdown ── */
+.breakdown {
+  border-top: 1px solid rgba(255,255,255,0.06);
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.bOk {
+  background: rgba(110,231,183,0.07);
+  border: 1px solid rgba(110,231,183,0.15);
+}
+
+.bBad {
+  background: rgba(255,107,107,0.07);
+  border: 1px solid rgba(255,107,107,0.15);
+}
+
+.bIcon {
+  font-size: 1rem;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.bContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.bQ {
+  font-size: 0.85rem;
+  color: var(--on-surface-2);
+  margin-bottom: 4px;
+}
+
+.bA {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.8rem;
+}
+
+.bLabel {
+  color: var(--outline);
+}
+
+.bCorrectAns {
+  color: #6ee7b7;
+  font-weight: 600;
+}
+
+.bWrongAns {
+  color: #ff9a9a;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .scoreBar { display: none; }
+  .timeTaken { display: none; }
+  .studentName { min-width: 80px; }
+}

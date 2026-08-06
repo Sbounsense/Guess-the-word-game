@@ -54,11 +54,11 @@ export function seedIfNeeded() {
       createdBy: teacherId,
       createdAt: new Date().toISOString(),
       cards: [
-        { id: genId('c'), term: 'Cat',      definition: 'A small furry domesticated animal that meows' },
-        { id: genId('c'), term: 'Dog',       definition: 'A loyal domesticated animal that barks' },
-        { id: genId('c'), term: 'Elephant',  definition: 'The largest land animal with a long trunk' },
-        { id: genId('c'), term: 'Giraffe',   definition: 'The tallest animal with a very long neck' },
-        { id: genId('c'), term: 'Penguin',   definition: 'A flightless bird that lives in cold climates' },
+        { id: genId('c'), term: 'Cat',      definition: 'A small furry domesticated animal that meows',        createdAt: new Date().toISOString() },
+        { id: genId('c'), term: 'Dog',       definition: 'A loyal domesticated animal that barks',             createdAt: new Date().toISOString() },
+        { id: genId('c'), term: 'Elephant',  definition: 'The largest land animal with a long trunk',          createdAt: new Date().toISOString() },
+        { id: genId('c'), term: 'Giraffe',   definition: 'The tallest animal with a very long neck',           createdAt: new Date().toISOString() },
+        { id: genId('c'), term: 'Penguin',   definition: 'A flightless bird that lives in cold climates',      createdAt: new Date().toISOString() },
       ],
     },
     {
@@ -69,11 +69,11 @@ export function seedIfNeeded() {
       createdBy: teacherId,
       createdAt: new Date().toISOString(),
       cards: [
-        { id: genId('c'), term: 'Sum',        definition: 'The result of adding two or more numbers together' },
-        { id: genId('c'), term: 'Difference', definition: 'The result of subtracting one number from another' },
-        { id: genId('c'), term: 'Product',    definition: 'The result of multiplying two or more numbers' },
-        { id: genId('c'), term: 'Quotient',   definition: 'The result of dividing one number by another' },
-        { id: genId('c'), term: 'Factor',     definition: 'A number that divides another number exactly' },
+        { id: genId('c'), term: 'Sum',        definition: 'The result of adding two or more numbers together',  createdAt: new Date().toISOString() },
+        { id: genId('c'), term: 'Difference', definition: 'The result of subtracting one number from another',  createdAt: new Date().toISOString() },
+        { id: genId('c'), term: 'Product',    definition: 'The result of multiplying two or more numbers',      createdAt: new Date().toISOString() },
+        { id: genId('c'), term: 'Quotient',   definition: 'The result of dividing one number by another',       createdAt: new Date().toISOString() },
+        { id: genId('c'), term: 'Factor',     definition: 'A number that divides another number exactly',       createdAt: new Date().toISOString() },
       ],
     },
   ])

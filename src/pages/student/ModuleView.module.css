@@ -1,43 +1,142 @@
-.back { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.9rem; padding: 4px 0; margin-bottom: 8px; display: block; }
-.meta { color: var(--text-muted); margin-bottom: 24px; }
-.list { display: flex; flex-direction: column; gap: 10px; }
+/* ModuleView — eq playful theme (scoped under .eq) */
 
-.titleRow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
-.progress { font-size: 0.78rem; font-weight: 700; color: var(--primary); background: var(--primary-light); padding: 3px 10px; border-radius: 99px; }
-
-.progressBarWrap { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
-.progressBar { flex: 1; height: 6px; background: var(--border); border-radius: 99px; }
-.progressFill { height: 100%; background: var(--primary); border-radius: 99px; transition: width 0.3s; }
-.pct { font-size: 0.78rem; color: var(--text-muted); width: 36px; text-align: right; }
-
-.lessonCard {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  cursor: pointer;
+.notFound {
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-lg);
+  padding: 22px;
+  text-align: center;
+  color: var(--ink-2);
+  font-weight: 700;
 }
 
-.doneCard { opacity: 0.8; }
+.back {
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 16px;
+}
 
-.num {
-  width: 32px;
-  height: 32px;
-  background: var(--red);
+/* ── Gradient module banner ── */
+.banner {
+  padding: 18px;
+  margin-bottom: 18px;
+  border: none;
+  background: linear-gradient(135deg, var(--primary), #9B6BFF);
   color: #fff;
-  border-radius: 50%;
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bannerInfo { min-width: 0; }
+
+.bannerEyebrow {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.bannerTitle {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 600;
+  margin-top: 2px;
+  color: #fff;
+  line-height: 1.2;
+}
+
+.bannerSub {
+  font-size: 0.8rem;
+  opacity: 0.9;
+  margin-top: 4px;
+  font-weight: 700;
+}
+
+.bannerEmoji { font-size: 42px; flex: none; }
+
+/* ── Lesson rows ── */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lessonRow {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  padding: 14px;
+  border-radius: var(--r);
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-body);
+  box-shadow: var(--shadow-sm);
+}
+
+.tile {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  flex: none;
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.98rem;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sub {
+  font-size: 0.78rem;
+  color: var(--ink-2);
+  font-weight: 700;
+}
+
+.doneChip {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--success-soft);
+  color: var(--success);
+  font-weight: 800;
   font-size: 0.85rem;
-  flex-shrink: 0;
+  flex: none;
 }
 
-.check { font-size: 1rem; }
-.doneCard .num { background: var(--success); }
+.chevron {
+  color: var(--ink-3);
+  font-size: 22px;
+  flex: none;
+  line-height: 1;
+}
 
-.info { flex: 1; }
-.title { font-weight: 700; }
-.hasDeck { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; display: block; }
-.hasVideo { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; display: inline-block; margin-left: 8px; }
-.arrow { color: var(--text-muted); }
+/* ── Mobile overrides ── */
+@media (max-width: 600px) {
+  .banner { padding: 15px; }
+  .bannerTitle { font-size: 1.25rem; }
+  .bannerEmoji { font-size: 36px; }
+  .lessonRow { padding: 12px; }
+}

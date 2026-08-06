@@ -1,18 +1,19 @@
 import { useData } from '../../context/DataContext.jsx'
-import { storage } from '../../services/storage.js'
+import { useGamification } from '../../context/GamificationContext.jsx'
 import { calcLevel } from '../../utils/gamification.js'
 import Card from '../../components/ui/Card.jsx'
 import styles from './AdminReports.module.css'
 
 export default function AdminReports() {
-  const { getUsers, getModules, getDecks } = useData()
+  const { getUsers, getModules, getDecks, getProgress } = useData()
+  const { getUserStats } = useGamification()
 
   const students = getUsers().filter(u => u.role === 'student')
-  const progress = storage.getProgress()
+  const progress = getProgress()
 
   const totalSessions = progress.length
-  const totalCorrect = progress.reduce((s, p) => s + p.score, 0)
-  const totalCards = progress.reduce((s, p) => s + p.total, 0)
+  const totalCorrect = progress.reduce((s, p) => s + (p.score || 0), 0)
+  const totalCards = progress.reduce((s, p) => s + (p.total || 0), 0)
   const avgAccuracy = totalCards ? Math.round((totalCorrect / totalCards) * 100) : 0
 
   return (
@@ -43,7 +44,7 @@ export default function AdminReports() {
             </thead>
             <tbody>
               {students.map(s => {
-                const g = storage.getUserGamification(s.id)
+                const g = getUserStats(s.id)
                 const lvl = calcLevel(g.totalXP)
                 const sp = progress.filter(p => p.userId === s.id)
                 return (

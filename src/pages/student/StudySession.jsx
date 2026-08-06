@@ -3,37 +3,41 @@ import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { useData } from '../../context/DataContext.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useGamification } from '../../context/GamificationContext.jsx'
+import { useLanguage } from '../../context/LanguageContext.jsx'
 import { shuffle } from '../../utils/shuffle.js'
 import { genId } from '../../utils/id.js'
+import { scheduleReview, isDue } from '../../utils/spacedRepetition.js'
 import { BADGE_DEFS } from '../../data/badges.js'
 import MatchingGame from '../../components/game/MatchingGame.jsx'
 import WordGuessGame from '../../components/game/WordGuessGame.jsx'
 import FlashcardFlip from '../../components/game/FlashcardFlip.jsx'
 import MultipleChoice from '../../components/game/MultipleChoice.jsx'
-import Button from '../../components/ui/Button.jsx'
+import { Confetti, CountUp } from '../../components/ui/EqKit.jsx'
 import styles from './StudySession.module.css'
 
 const MODES = [
-  { id: 'word_guess',  label: 'Word Guess',   icon: '🔡', desc: 'Type the answer using letter tiles' },
-  { id: 'flashcard',  label: 'Flashcard',     icon: '🃏', desc: 'Flip cards and self-rate your knowledge' },
-  { id: 'quiz',       label: 'Quiz',          icon: '✅', desc: 'Pick the right answer from 4 choices' },
-  { id: 'timed',      label: 'Timed',         icon: '⏱️', desc: 'Race the clock — 10 seconds per card' },
-  { id: 'matching',   label: 'Matching',      icon: '🔗', desc: 'Connect each term to its definition' },
+  { id: 'word_guess', label: 'Word Guess', icon: '🔡', desc: 'Type the answer using letter tiles',      soft: 'var(--sky-soft)' },
+  { id: 'flashcard',  label: 'Flashcard',  icon: '🃏', desc: 'Flip cards and self-rate your knowledge', soft: 'var(--primary-soft)' },
+  { id: 'quiz',       label: 'Quiz',       icon: '✅', desc: 'Pick the right answer from 4 choices',    soft: 'var(--success-soft)' },
+  { id: 'timed',      label: 'Timed',      icon: '⏱️', desc: 'Race the clock — 10 seconds per card',    soft: 'var(--gold-soft)' },
+  { id: 'matching',   label: 'Matching',   icon: '🔗', desc: 'Connect each term to its definition',     soft: 'var(--pink-soft)' },
 ]
 
 export default function StudySession() {
   const { deckId } = useParams()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  const { getDeck, saveProgress } = useData()
+  const { getDeck, saveProgress, getSubjects, getCardReviews, saveCardReview } = useData()
   const { currentUser } = useAuth()
   const { recordSession, toast, newBadges, dismissBadges } = useGamification()
+  const { t } = useLanguage()
 
   const deck = getDeck(deckId)
   const [mode, setMode] = useState(null)
   const [cards, setCards] = useState([])
   const [idx, setIdx] = useState(0)
   const [correct, setCorrect] = useState(0)
+  const [combo, setCombo] = useState(0)
   const [done, setDone] = useState(false)
   const [sessionResult, setSessionResult] = useState(null)
   const [timeLeft, setTimeLeft] = useState(null)
@@ -41,14 +45,38 @@ export default function StudySession() {
   const [wrongCards, setWrongCards] = useState([])
   const [reviewingMistakes, setReviewingMistakes] = useState(false)
 
+  // Smart Review (?cards=due): only cards whose spaced-repetition schedule
+  // says they are due today (or overdue).
+  const reviewOnly = searchParams.get('cards') === 'due'
+  const myReviews  = (getCardReviews() || []).filter(r => r.deck_id === deckId && r.student_id === currentUser.id)
+  const sessionCards = reviewOnly
+    ? (deck?.cards || []).filter((_, i) => isDue(myReviews.find(r => r.card_index === i)))
+    : (deck?.cards || [])
+
+  // Reschedule a card after it was answered (SM-2 lite). Fire-and-forget —
+  // never blocks the game loop. Matching mode has no per-card results.
+  const recordCardReview = (card, wasCorrect) => {
+    const origIndex = (deck.cards || []).indexOf(card)
+    if (origIndex === -1) return
+    const prev = myReviews.find(r => r.card_index === origIndex)
+    saveCardReview({
+      studentId: currentUser.id,
+      deckId,
+      cardIndex: origIndex,
+      ...scheduleReview(prev, wasCorrect),
+    })
+  }
+
   const startSession = (selectedMode) => {
-    const deckCards = deck.cards || []
+    const deckCards = sessionCards
     if (deckCards.length === 0) return
     setMode(selectedMode)
     setCards(shuffle(deckCards))
     setIdx(0)
     setCorrect(0)
+    setCombo(0)
     setDone(false)
+    setSessionResult(null)
     setWrongCards([])
     setReviewingMistakes(false)
     if (selectedMode === 'timed') {
@@ -61,23 +89,37 @@ export default function StudySession() {
     setWrongCards([])
     setIdx(0)
     setCorrect(0)
+    setCombo(0)
     setDone(false)
     setSessionResult(null)
     setReviewingMistakes(true)
+    if (mode === 'timed') setTimeLeft(10)
     // keep current mode
   }
 
   useEffect(() => {
     if (mode !== 'timed' || done || timeLeft === null) return
     if (timeLeft <= 0) {
+      setCombo(0)
       handleResult(false)
       return
     }
-    timerRef.current = setTimeout(() => setTimeLeft(t => t - 1), 1000)
+    timerRef.current = setTimeout(() => setTimeLeft(tl => tl - 1), 1000)
     return () => clearTimeout(timerRef.current)
   }, [timeLeft, mode, done])
 
+  // Called by the quiz the moment an answer is checked: keep the combo
+  // streak alive (or break it) and pause the timed countdown for feedback.
+  const handleCheck = (wasCorrect) => {
+    setCombo(c => (wasCorrect ? c + 1 : 0))
+    if (mode === 'timed') {
+      clearTimeout(timerRef.current)
+      setTimeLeft(null)
+    }
+  }
+
   const handleResult = async (wasCorrect) => {
+    recordCardReview(cards[idx], wasCorrect)
     if (!wasCorrect) {
       setWrongCards(prev => [...prev, cards[idx]])
     }
@@ -105,12 +147,22 @@ export default function StudySession() {
     }
   }
 
-  if (!deck) return <div className={styles.page}><p>Deck not found.</p></div>
+  if (!deck) return <div className={`eq ${styles.eqPage}`}><p className="eq-pad">Deck not found.</p></div>
 
-  const returnTo = searchParams.get('from') || -1
+  const returnTo = searchParams.get('from') || '/student'
+  const subject = (getSubjects() || []).find(s => s.id === deck.subjectId)
+  const subjEmoji = subject?.icon || '📚'
+  const subjColor = subject?.color || 'var(--primary)'
+  const isQuiz = mode === 'quiz' || mode === 'timed'
+
+  const acc = sessionResult && sessionResult.total > 0
+    ? Math.round((sessionResult.correct / sessionResult.total) * 100)
+    : 0
+  const perfect = !!sessionResult && sessionResult.total > 0 && sessionResult.correct === sessionResult.total
+  const firstName = (currentUser?.name || '').split(' ')[0]
 
   return (
-    <div className={styles.page}>
+    <div className={`eq ${styles.eqPage}`}>
       {toast && (
         <div className={styles.toast}>+{toast.xp} XP</div>
       )}
@@ -124,32 +176,63 @@ export default function StudySession() {
         </div>
       )}
 
+      {/* ── mode selection ── */}
       {!mode && !done && (
-        <div className={styles.modeSelect}>
-          <h1 className={styles.deckTitle}>{deck.title}</h1>
-          <p className={styles.cardCount}>{(deck.cards || []).length} cards</p>
-          {(deck.cards || []).length === 0 ? (
-            <p style={{ color: 'var(--outline)', marginBottom: 24 }}>This deck has no cards yet. Come back when the teacher adds some!</p>
+        <div className={`eq-pad ${styles.modeSelect}`}>
+          <div className="eq-eyebrow" style={{ color: subjColor }}>
+            {subjEmoji} {subject?.label || subject?.name || 'Deck'} · {sessionCards.length} {reviewOnly ? 'cards due' : 'cards'}
+          </div>
+          <h1 className={styles.deckTitle}>{reviewOnly ? `🧠 Smart Review · ${deck.title}` : deck.title}</h1>
+          {sessionCards.length === 0 ? (
+            <p className={styles.emptyMsg}>
+              {reviewOnly
+                ? 'No cards due in this deck right now — great job staying on top of your reviews! 🎉'
+                : 'This deck has no cards yet. Come back when the teacher adds some!'}
+            </p>
           ) : (
             <>
-              <h2 className={styles.pickLabel}>Choose a study mode</h2>
-              <div className={styles.modeGrid}>
+              <p className={`eq-muted ${styles.pickLabel}`}>Choose a study mode</p>
+              <div className={`${styles.modeList} eq-stagger`}>
                 {MODES.map(m => (
-                  <button key={m.id} className={styles.modeCard} onClick={() => startSession(m.id)}>
-                    <span className={styles.modeIcon}>{m.icon}</span>
-                    <span className={styles.modeName}>{m.label}</span>
-                    <span className={styles.modeDesc}>{m.desc}</span>
+                  <button key={m.id} type="button" className={`eq-card eq-tap ${styles.modeCard}`} onClick={() => startSession(m.id)}>
+                    <span className={styles.modeIcon} style={{ background: m.soft }}>{m.icon}</span>
+                    <span className={styles.modeText}>
+                      <span className={styles.modeName}>{m.label}</span>
+                      <span className={styles.modeDesc}>{m.desc}</span>
+                    </span>
+                    <span className={styles.chev}>›</span>
                   </button>
                 ))}
               </div>
             </>
           )}
-          <button className={styles.back} onClick={() => navigate(returnTo)}>← Back</button>
+          <button type="button" className={`eq-btn ghost ${styles.backBtn}`} onClick={() => navigate(returnTo)}>← Back</button>
         </div>
       )}
 
-      {mode && !done && mode !== 'matching' && (
-        <div className={styles.session}>
+      {/* ── quiz / timed — full-screen eq game ── */}
+      {isQuiz && !done && cards[idx] && (
+        <MultipleChoice
+          card={cards[idx]}
+          allCards={deck.cards}
+          onResult={handleResult}
+          language={deck.language || 'en'}
+          index={idx}
+          total={cards.length}
+          combo={combo}
+          onCheck={handleCheck}
+          onExit={() => navigate(returnTo)}
+          deckTitle={deck.title}
+          deckEmoji={subjEmoji}
+          deckColor={subjColor}
+          timeLeft={mode === 'timed' ? timeLeft : null}
+          reviewingMistakes={reviewingMistakes}
+        />
+      )}
+
+      {/* ── word guess / flashcard — eq look ── */}
+      {mode && !done && !isQuiz && mode !== 'matching' && (
+        <div className={`eq-pad ${styles.session}`}>
           {reviewingMistakes && (
             <div className={styles.mistakeBanner}>🔁 Reviewing mistakes only</div>
           )}
@@ -157,18 +240,9 @@ export default function StudySession() {
             <span>{deck.title}</span>
             <span>{idx + 1} / {cards.length}</span>
           </div>
-          <div className={styles.progressBar}>
-            <div className={styles.progressFill} style={{ width: `${((idx) / cards.length) * 100}%` }} />
+          <div className={`eq-track ${styles.sessionTrack}`}>
+            <div className="eq-fill" style={{ width: `${((idx) / cards.length) * 100}%` }} />
           </div>
-
-          {mode === 'timed' && timeLeft !== null && (
-            <div className={styles.timerRow}>
-              <div className={styles.timerBar}>
-                <div className={styles.timerFill} style={{ width: `${(timeLeft / 10) * 100}%`, background: timeLeft <= 3 ? 'var(--error)' : 'var(--tertiary-dim)' }} />
-              </div>
-              <span className={styles.timerNum} style={{ color: timeLeft <= 3 ? 'var(--error)' : 'var(--outline)' }}>{timeLeft}s</span>
-            </div>
-          )}
 
           {mode === 'word_guess' && (
             <WordGuessGame card={cards[idx]} onResult={handleResult} language={deck.language || 'en'} />
@@ -176,50 +250,73 @@ export default function StudySession() {
           {mode === 'flashcard' && (
             <FlashcardFlip card={cards[idx]} onResult={handleResult} />
           )}
-          {mode === 'quiz' && (
-            <MultipleChoice card={cards[idx]} allCards={deck.cards} onResult={handleResult} />
-          )}
-          {mode === 'timed' && (
-            <MultipleChoice card={cards[idx]} allCards={deck.cards} onResult={handleResult} />
-          )}
         </div>
       )}
 
       {mode === 'matching' && !done && (
-        <div className={styles.session}>
+        <div className={`eq-pad ${styles.session}`}>
           <MatchingGame
             cards={cards}
-            onComplete={async (correct, total) => {
-              const result = await recordSession(currentUser.id, { correct, total, isPerfect: correct === total })
-              await saveProgress({ id: genId('prog'), userId: currentUser.id, deckId, sessionDate: new Date().toISOString().slice(0, 10), score: correct, total, xpEarned: result.xp, mode })
-              setSessionResult({ correct, total, xp: result.xp })
+            onComplete={async (correctCount, total) => {
+              const result = await recordSession(currentUser.id, { correct: correctCount, total, isPerfect: correctCount === total })
+              await saveProgress({ id: genId('prog'), userId: currentUser.id, deckId, sessionDate: new Date().toISOString().slice(0, 10), score: correctCount, total, xpEarned: result.xp, mode })
+              setSessionResult({ correct: correctCount, total, xp: result.xp })
               setDone(true)
             }}
           />
         </div>
       )}
 
+      {/* ── celebration ── */}
       {done && sessionResult && (
-        <div className={styles.results}>
-          <div className={styles.resultsCard}>
-            <div className={styles.resultIcon}>{sessionResult.correct === sessionResult.total ? '🏆' : '📊'}</div>
-            <h2>Session Complete!</h2>
-            <div className={styles.score}>
-              {sessionResult.correct} / {sessionResult.total}
+        <div className={styles.resultWrap}>
+          <Confetti run count={perfect ? 90 : 64} />
+          <div className={styles.resultInner}>
+            <div className={styles.resultHero}>
+              <div className={`eq-pop ${styles.resultEmoji}`}>{perfect ? '🏆' : '🎉'}</div>
+              <div className={`eq-eyebrow eq-rise ${styles.resultEyebrow}`}>{t('eq.lessonComplete')}</div>
+              <h1 className={`eq-rise ${styles.resultTitle}`}>
+                {perfect ? t('eq.perfectScore') : t('eq.greatJob', { name: firstName })}
+              </h1>
+              <p className={`eq-muted eq-rise ${styles.resultSub}`}>{t('eq.encouragement')}</p>
+
+              <div className={`eq-rise ${styles.statRow}`}>
+                <div className={`eq-card ${styles.statCard}`}>
+                  <div className={styles.statTile} style={{ background: 'var(--gold-soft)' }}>⭐</div>
+                  <div className={`display ${styles.statValue}`} style={{ color: 'var(--gold)' }}>
+                    <CountUp to={sessionResult.xp} prefix="+" dur={1100} />
+                  </div>
+                  <div className={`eq-muted ${styles.statLabel}`}>{t('eq.xpEarned')}</div>
+                </div>
+                <div className={`eq-card ${styles.statCard}`}>
+                  <div className={styles.statTile} style={{ background: 'var(--success-soft)' }}>🎯</div>
+                  <div className={`display ${styles.statValue}`} style={{ color: 'var(--success)' }}>{acc}%</div>
+                  <div className={`eq-muted ${styles.statLabel}`}>{t('eq.accuracy')}</div>
+                </div>
+                <div className={`eq-card ${styles.statCard}`}>
+                  <div className={styles.statTile} style={{ background: 'var(--sky-soft)' }}>✅</div>
+                  <div className={`display ${styles.statValue}`} style={{ color: 'var(--sky)' }}>
+                    {sessionResult.correct}/{sessionResult.total}
+                  </div>
+                  <div className={`eq-muted ${styles.statLabel}`}>{t('eq.correct')}</div>
+                </div>
+              </div>
+
+              {wrongCards.length > 0 && (
+                <button type="button" className={styles.mistakesBtn} onClick={startMistakesReview}>
+                  🔁 Review {wrongCards.length} Mistake{wrongCards.length > 1 ? 's' : ''}
+                </button>
+              )}
             </div>
-            <p className={styles.xpEarned}>+{sessionResult.xp} XP earned</p>
-            <p className={styles.accuracy}>
-              {sessionResult.total > 0 ? Math.round((sessionResult.correct / sessionResult.total) * 100) : 0}% accuracy
-            </p>
+
             <div className={styles.resultActions}>
-              <Button variant="green" onClick={() => startSession(mode)}>Play Again</Button>
-              <Button variant="secondary" onClick={() => navigate(returnTo)}>Back</Button>
+              <button type="button" className="eq-btn success" onClick={() => navigate(returnTo)}>
+                {t('eq.claimXp', { xp: sessionResult.xp })}
+              </button>
+              <button type="button" className="eq-btn ghost" onClick={() => startSession(mode)}>
+                {t('eq.practiceAgain')}
+              </button>
             </div>
-            {wrongCards.length > 0 && (
-              <Button variant="secondary" onClick={startMistakesReview}>
-                🔁 Review {wrongCards.length} Mistake{wrongCards.length > 1 ? 's' : ''}
-              </Button>
-            )}
           </div>
         </div>
       )}

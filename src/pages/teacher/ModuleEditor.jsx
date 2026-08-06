@@ -10,7 +10,7 @@ import styles from './ModuleEditor.module.css'
 export default function ModuleEditor() {
   const { moduleId } = useParams()
   const { currentUser } = useAuth()
-  const { getModules, saveModule, deleteModule, getLessons, saveLesson, deleteLesson, getSubjects, getUsers } = useData()
+  const { getModules, saveModule, deleteModule, getLessons, saveLesson, deleteLesson, getSubjects, getUsers, getGroups } = useData()
   const navigate = useNavigate()
 
   const isNew = !moduleId || moduleId === 'new'
@@ -20,35 +20,37 @@ export default function ModuleEditor() {
   const [title, setTitle] = useState(existing?.title || '')
   const [subjectId, setSubjectId] = useState(existing?.subjectId || 'custom')
   const [assignedTo, setAssignedTo] = useState(existing?.assignedTo || [])
+  const [groupIds, setGroupIds]     = useState(existing?.group_ids || [])
   const [newLessonTitle, setNewLessonTitle] = useState('')
 
   const subjects = getSubjects()
   const students = getUsers().filter(u => u.role === 'student' && u.active !== false)
+  const groups   = getGroups()
   const lessons = getLessons()
     .filter(l => l.moduleId === (existing?.id || ''))
     .sort((a, b) => a.order - b.order)
 
-  const toggleStudent = (id) => {
-    setAssignedTo(prev => prev.includes(id) ? prev.filter(s => s !== id) : [...prev, id])
-  }
+  const toggleStudent = (id) => setAssignedTo(prev => prev.includes(id) ? prev.filter(s => s !== id) : [...prev, id])
+  const toggleGroup   = (id) => setGroupIds(prev => prev.includes(id) ? prev.filter(g => g !== id) : [...prev, id])
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault()
-    saveModule({
+    await saveModule({
       id: existing?.id || newModId,
       title,
       subjectId,
       createdBy: currentUser.id,
       lessonIds: existing?.lessonIds || [],
       assignedTo,
+      group_ids: groupIds,
     })
     navigate('/teacher')
   }
 
-  const handleAddLesson = (e) => {
+  const handleAddLesson = async (e) => {
     e.preventDefault()
     if (!newLessonTitle.trim() || isNew) return
-    saveLesson({
+    await saveLesson({
       id: genId('les'),
       moduleId: existing.id,
       title: newLessonTitle.trim(),
@@ -59,13 +61,14 @@ export default function ModuleEditor() {
     setNewLessonTitle('')
   }
 
-  const handleDeleteLesson = (id) => {
-    if (window.confirm('Delete this lesson?')) deleteLesson(id)
+  const handleDeleteLesson = async (id) => {
+    if (window.confirm('Delete this lesson?')) await deleteLesson(id)
   }
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
+    if (!existing) return
     if (window.confirm('Delete this module?')) {
-      deleteModule(existing.id)
+      await deleteModule(existing.id)
       navigate('/teacher')
     }
   }
@@ -90,8 +93,24 @@ export default function ModuleEditor() {
             </div>
           </div>
 
+          {groups.length > 0 && (
+            <div className={styles.field} style={{ marginTop: 16 }}>
+              <label className={styles.label}>Assign to groups</label>
+              <div className={styles.studentList}>
+                {groups.map(g => (
+                  <label key={g.id} className={styles.studentChk}>
+                    <input type="checkbox" checked={groupIds.includes(g.id)} onChange={() => toggleGroup(g.id)} />
+                    <span>👥</span>
+                    {g.name}
+                    <span style={{ fontSize: '0.75rem', color: 'var(--outline)' }}>({(g.student_ids||[]).length})</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className={styles.field} style={{ marginTop: 16 }}>
-            <label className={styles.label}>Assign to students</label>
+            <label className={styles.label}>Assign to individual students</label>
             <div className={styles.studentList}>
               {students.length === 0 && <span className={styles.noStudents}>No students yet.</span>}
               {students.map(s => (
@@ -101,7 +120,7 @@ export default function ModuleEditor() {
                     checked={assignedTo.includes(s.id)}
                     onChange={() => toggleStudent(s.id)}
                   />
-                  <span className={styles.sAvatar} style={{ background: s.avatarColor }}>{s.name[0]}</span>
+                  <span className={styles.sAvatar} style={{ background: s.avatarColor }}>{(s.name || '?')[0]}</span>
                   {s.name}
                 </label>
               ))}
@@ -114,6 +133,12 @@ export default function ModuleEditor() {
           {!isNew && <Button type="button" variant="danger" onClick={handleDelete}>Delete Module</Button>}
         </div>
       </form>
+
+      {isNew && (
+        <p style={{ color: 'var(--outline)', fontSize: '0.88rem', marginTop: 8 }}>
+          Save the module first, then you can add lessons to it.
+        </p>
+      )}
 
       {!isNew && (
         <section>

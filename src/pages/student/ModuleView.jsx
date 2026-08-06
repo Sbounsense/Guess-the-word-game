@@ -1,60 +1,93 @@
 import { useParams, useNavigate } from 'react-router-dom'
-import { useData } from '../../context/DataContext.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
-import Card from '../../components/ui/Card.jsx'
+import { useData } from '../../context/DataContext.jsx'
+import { useLanguage } from '../../context/LanguageContext.jsx'
 import styles from './ModuleView.module.css'
+
+const LESSON_EMOJIS = ['📖', '✏️', '🧠', '🗺️', '🎯', '🧩', '🚀', '🌟', '🎨', '🔤', '💬', '🏆']
 
 export default function ModuleView() {
   const { moduleId } = useParams()
-  const { getModules, getLessons, getCompletions } = useData()
   const { currentUser } = useAuth()
+  const { getModules, getLessons, getSubjects, getProgress } = useData()
+  const { t } = useLanguage()
   const navigate = useNavigate()
 
   const mod = getModules().find(m => m.id === moduleId)
-  if (!mod) return <div className="page"><p>Module not found.</p></div>
+  if (!mod) {
+    return (
+      <div className="eq">
+        <div className="eq-pad">
+          <div className={styles.notFound}>{t('module.notFound')}</div>
+        </div>
+      </div>
+    )
+  }
 
-  const lessons = mod.lessonIds
+  const lessons = (mod.lessonIds || [])
     .map(id => getLessons().find(l => l.id === id))
     .filter(Boolean)
-    .sort((a, b) => a.order - b.order)
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
 
-  const completions = getCompletions(currentUser.id)
-  const doneCount = lessons.filter(l => completions.some(c => c.lessonId === l.id)).length
-  const pct = lessons.length ? Math.round(doneCount / lessons.length * 100) : 0
+  const subject = (getSubjects ? getSubjects() : []).find(s => s.id === mod.subjectId)
+  const doneDecks = new Set(
+    (getProgress ? getProgress() : [])
+      .filter(p => p.userId === currentUser?.id)
+      .map(p => p.deckId)
+      .filter(Boolean)
+  )
+  const isDone = (lesson) => !!lesson.deckId && doneDecks.has(lesson.deckId)
+  const doneCount = lessons.filter(isDone).length
 
   return (
-    <div className="page">
-      <button className={styles.back} onClick={() => navigate('/student')}>← Back</button>
-      <div className={styles.titleRow}>
-        <h1 className="page-title" style={{ marginBottom: 0 }}>{mod.title}</h1>
-        {lessons.length > 0 && (
-          <span className={styles.progress}>{doneCount}/{lessons.length} done</span>
-        )}
-      </div>
-      {lessons.length > 0 && (
-        <div className={styles.progressBarWrap}>
-          <div className={styles.progressBar}>
-            <div className={styles.progressFill} style={{ width: `${pct}%` }} />
-          </div>
-          <span className={styles.pct}>{pct}%</span>
-        </div>
-      )}
+    <div className="eq">
+      <div className="eq-pad eq-stagger">
+        <button className={`eq-chip ${styles.back}`} onClick={() => navigate('/student')}>
+          {t('module.back')}
+        </button>
 
-      <div className={styles.list}>
-        {lessons.map((lesson, i) => {
-          const done = completions.some(c => c.lessonId === lesson.id)
-          return (
-            <Card key={lesson.id} className={`${styles.lessonCard} ${done ? styles.doneCard : ''}`} onClick={() => navigate(`/modules/${moduleId}/lessons/${lesson.id}`)}>
-              <div className={styles.num}>{done ? <span className={styles.check}>✓</span> : i + 1}</div>
-              <div className={styles.info}>
-                <div className={styles.title}>{lesson.title}</div>
-                {lesson.deckId && <span className={styles.hasDeck}>📖 Practice included</span>}
-                {lesson.videoUrl && <span className={styles.hasVideo}>▶ Video</span>}
-              </div>
-              <span className={styles.arrow}>→</span>
-            </Card>
-          )
-        })}
+        {/* Module banner */}
+        <div className={`eq-card ${styles.banner}`}>
+          <div className={styles.bannerInfo}>
+            <div className={styles.bannerEyebrow}>
+              {subject ? subject.label.toUpperCase() : t('module.lessonsCount', { n: lessons.length })}
+            </div>
+            <h1 className={styles.bannerTitle}>{mod.title}</h1>
+            <div className={styles.bannerSub}>
+              {t('eq.lessonsProgress', { done: doneCount, total: lessons.length })}
+            </div>
+          </div>
+          <div className={styles.bannerEmoji}>{subject?.icon || '📚'}</div>
+        </div>
+
+        {/* Lesson list */}
+        <div className={styles.list}>
+          {lessons.map((lesson, i) => {
+            const done = isDone(lesson)
+            return (
+              <button
+                key={lesson.id}
+                className={`eq-card eq-tap ${styles.lessonRow}`}
+                onClick={() => navigate(`/modules/${moduleId}/lessons/${lesson.id}`)}
+              >
+                <span
+                  className={styles.tile}
+                  style={{ background: done ? 'var(--success-soft)' : 'var(--primary-soft)' }}
+                >
+                  {LESSON_EMOJIS[i % LESSON_EMOJIS.length]}
+                </span>
+                <span className={styles.info}>
+                  <span className={styles.title}>{lesson.title}</span>
+                  {lesson.deckId && (
+                    <span className={styles.sub}>{t('module.practiceIncluded')}</span>
+                  )}
+                </span>
+                {done && <span className={styles.doneChip}>✓</span>}
+                <span className={styles.chevron}>›</span>
+              </button>
+            )
+          })}
+        </div>
       </div>
     </div>
   )

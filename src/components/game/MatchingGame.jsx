@@ -68,33 +68,33 @@ export default function MatchingGame({ cards, onComplete }) {
     return 'idle'
   }
 
+  const renderTile = (item, state, onClick) => (
+    <button
+      key={item.id}
+      type="button"
+      className={`eq-tap ${styles.tile} ${styles[state] || ''}`}
+      onClick={onClick}
+      disabled={matched.has(item.cardIdx)}
+    >
+      {matched.has(item.cardIdx) && <span className={styles.tick}>✓</span>}
+      {item.text}
+    </button>
+  )
+
   return (
     <div className={styles.wrap}>
-      <div className={styles.progress}>{matched.size} / {set.length} matched</div>
+      <div className={styles.progress}>
+        <span className={`display ${styles.progressNum}`}>{matched.size} / {set.length}</span> matched
+      </div>
+      <div className={`eq-track ${styles.track}`}>
+        <div className="eq-fill" style={{ width: `${set.length ? (matched.size / set.length) * 100 : 0}%` }} />
+      </div>
       <div className={styles.grid}>
         <div className={styles.col}>
-          {terms.map(item => (
-            <button
-              key={item.id}
-              className={`${styles.tile} ${styles[getTermState(item)]}`}
-              onClick={() => handleTerm(item)}
-              disabled={matched.has(item.cardIdx)}
-            >
-              {item.text}
-            </button>
-          ))}
+          {terms.map(item => renderTile(item, getTermState(item), () => handleTerm(item)))}
         </div>
         <div className={styles.col}>
-          {defs.map(item => (
-            <button
-              key={item.id}
-              className={`${styles.tile} ${styles[getDefState(item)]}`}
-              onClick={() => handleDef(item)}
-              disabled={matched.has(item.cardIdx)}
-            >
-              {item.text}
-            </button>
-          ))}
+          {defs.map(item => renderTile(item, getDefState(item), () => handleDef(item)))}
         </div>
       </div>
     </div>

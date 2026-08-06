@@ -9,7 +9,6 @@ const KEYS = {
   DECKS: 'eq_decks',
   PROGRESS: 'eq_progress',
   GAMIFICATION: 'eq_gamification',
-  COMPLETIONS: 'eq_completions',
   SEEDED: 'eq_seeded',
 }
 
@@ -23,7 +22,12 @@ const get = (key) => {
 }
 
 const set = (key, value) => {
-  localStorage.setItem(key, JSON.stringify(value))
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch (err) {
+    // QuotaExceededError (private browsing) or SecurityError (blocked storage)
+    console.error(`[storage] Failed to write key "${key}":`, err)
+  }
 }
 
 export const storage = {
@@ -88,10 +92,6 @@ export const storage = {
     all[userId] = data
     set(KEYS.GAMIFICATION, all)
   },
-
-  // Completions
-  getCompletions: () => get(KEYS.COMPLETIONS) || [],
-  setCompletions: (v) => set(KEYS.COMPLETIONS, v),
 
   // Seed flag
   isSeeded: () => !!get(KEYS.SEEDED),

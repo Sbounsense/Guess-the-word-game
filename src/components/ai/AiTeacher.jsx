@@ -1,7 +1,5 @@
 import { useRef, useState } from 'react'
-import { supabase } from '../../services/supabase.js'
-import Card from '../ui/Card.jsx'
-import Button from '../ui/Button.jsx'
+import { supabase } from '../../lib/supabase.js'
 import styles from './AiTeacher.module.css'
 
 const SpeechRecognitionApi =
@@ -145,7 +143,7 @@ export default function AiTeacher({ lessonTitle, lessonContent }) {
   }
 
   return (
-    <Card className={styles.wrap}>
+    <div className={`eq-card ${styles.wrap}`}>
       <audio ref={audioRef} className={styles.hiddenAudio} />
 
       <div className={styles.header}>
@@ -157,7 +155,7 @@ export default function AiTeacher({ lessonTitle, lessonContent }) {
       </div>
 
       {state === 'idle' && (
-        <Button onClick={startLecture}>▶ Start Lecture</Button>
+        <button className="eq-btn" onClick={startLecture}>▶ Start Lecture</button>
       )}
 
       {state === 'loading-lecture' && (
@@ -169,11 +167,11 @@ export default function AiTeacher({ lessonTitle, lessonContent }) {
           {captionText && <p className={styles.caption}>{captionText}</p>}
           <div className={styles.controls}>
             {state === 'lecturing' && (
-              <Button variant="secondary" onClick={raiseHand}>✋ Raise Hand</Button>
+              <button className="eq-btn ghost" onClick={raiseHand}>✋ Raise Hand</button>
             )}
             {state === 'loading-answer' && <div className={styles.status}>Thinking…</div>}
             {state === 'answering' && <div className={styles.status}>🔊 Answering your question…</div>}
-            <Button variant="secondary" onClick={stop}>⏹ Stop</Button>
+            <button className="eq-btn ghost" onClick={stop}>⏹ Stop</button>
           </div>
         </>
       )}
@@ -182,21 +180,21 @@ export default function AiTeacher({ lessonTitle, lessonContent }) {
         <div className={styles.listening}>
           <div className={styles.status}>🎤 Listening — ask your question…</div>
           {transcript && <p className={styles.transcript}>"{transcript}"</p>}
-          <Button
-            variant="secondary"
+          <button
+            className="eq-btn ghost"
             onClick={() => recognitionRef.current?.stop()}
           >
             Done Asking
-          </Button>
+          </button>
         </div>
       )}
 
       {state === 'error' && (
         <div className={styles.errorBox}>
           <p>{errorMsg}</p>
-          <Button variant="secondary" onClick={stop}>Reset</Button>
+          <button className="eq-btn ghost" onClick={stop}>Reset</button>
         </div>
       )}
-    </Card>
+    </div>
   )
 }

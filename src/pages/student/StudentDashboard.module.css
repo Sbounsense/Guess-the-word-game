@@ -1,28 +1,564 @@
-.header { margin-bottom: 22px; }
+/* ══════════════════════════════════════════
+   EQ playful theme — Student Dashboard
+   Tokens/fonts come from the global `.eq` scope (src/styles/eq.css).
+   DEFAULT = DESKTOP. Mobile overrides at the bottom (max-width only).
+   ══════════════════════════════════════════ */
 
-.streak {
-  color: var(--warning);
-  font-weight: 600;
-  margin-top: 4px;
-  font-size: 0.88rem;
+.page { min-height: 100vh; }
+
+/* ── Layout: main column + sticky sidebar (≥900px) ── */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 28px;
+  align-items: start;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 24px 64px;
 }
 
-.section { margin-top: 28px; }
+.main { min-width: 0; }
 
-.hwList { display: flex; flex-direction: column; gap: 8px; }
+/* ── 1 · Greeting row ── */
+.greetRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
 
-.hwCard { cursor: pointer; padding: 14px 18px; }
+.greetH1 { font-size: 1.7rem; margin-top: 2px; }
 
-.hwTitle { font-weight: 700; font-size: 0.92rem; margin-bottom: 6px; }
+.statPills { display: flex; gap: 8px; flex-shrink: 0; }
 
-.hwMeta { display: flex; justify-content: space-between; align-items: center; }
+/* ── 2 · Mascot ── */
+.mascotRow { margin-bottom: 16px; }
 
-.due { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
-.overdue { font-size: 0.78rem; color: var(--danger); font-weight: 700; }
-.arrow { color: var(--text-light); font-size: 0.85rem; }
+/* ── 3 · Continue-learning hero card ── */
+.heroCard {
+  width: 100%;
+  display: block;
+  border: none;
+  padding: 0;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  cursor: pointer;
+  margin-bottom: 16px;
+  text-align: left;
+  font-family: var(--font-body);
+}
 
-.modCard { cursor: pointer; }
-.modTitle { font-weight: 700; margin-bottom: 4px; font-size: 0.92rem; }
-.modMeta { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px; }
-.modBar { height: 4px; background: var(--border); border-radius: 99px; }
-.modFill { height: 100%; background: var(--primary); border-radius: 99px; transition: width 0.3s; }
+.heroGrad {
+  background: linear-gradient(135deg, var(--primary), #9B6BFF);
+  padding: 18px 18px 16px;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+
+.heroEmoji {
+  position: absolute;
+  right: -24px; top: -24px;
+  font-size: 130px;
+  opacity: 0.18;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.heroBody { position: relative; }
+
+.heroEyebrow {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.85;
+  margin-bottom: 4px;
+}
+
+.heroTitle {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #fff;
+}
+
+.heroSub { font-size: 0.86rem; opacity: 0.9; margin-top: 2px; color: #fff; }
+
+.heroTrackRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.heroTrack {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.25);
+  overflow: hidden;
+}
+
+.heroTrackFill {
+  height: 100%;
+  border-radius: 999px;
+  background: #fff;
+  transition: width .7s cubic-bezier(.22,1,.36,1);
+}
+
+.heroPct {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #fff;
+}
+
+.heroFooter {
+  padding: 13px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface);
+}
+
+.heroFooterL { font-size: 0.84rem; font-weight: 700; color: var(--ink-2); }
+
+.heroFooterR {
+  font-family: var(--font-display);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+/* ── 4 · Daily goal card + week strip ── */
+.goalCard {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.goalRow { display: flex; align-items: center; gap: 16px; }
+
+.ringText { font-size: 0.88rem; color: var(--ink); }
+
+.goalInfo { flex: 1; min-width: 0; }
+.goalTitle { font-size: 1.1rem; }
+.goalSub { color: var(--ink-2); font-size: 0.88rem; margin: 2px 0 0; }
+
+.goalDivider { height: 1px; background: var(--line); margin: 16px 0 14px; }
+
+.weekStrip { display: flex; justify-content: space-between; gap: 4px; }
+
+.dayCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+}
+
+.dayCircle {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  flex: none;
+}
+
+.dayDone {
+  background: var(--streak);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(255,138,51,.35);
+}
+
+.dayToday {
+  background: var(--streak-soft);
+  border: 2px dashed var(--streak);
+}
+
+.dayFuture { background: var(--surface-3); }
+
+.dayLabel {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.66rem;
+  color: var(--ink-3);
+}
+
+.dayLabelToday { color: var(--streak); }
+
+/* ── Sections ── */
+.section { margin-bottom: 22px; }
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px 2px 12px;
+}
+
+.sectionTitle { font-size: 1.15rem; }
+
+.seeAll {
+  font-family: var(--font-display);
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.urgentChip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--error-soft);
+  color: var(--error);
+}
+
+.countChip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.empty {
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-lg);
+  padding: 22px;
+  text-align: center;
+  color: var(--ink-2);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+/* ── 5 · Subjects grid ── */
+.subjectsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.subjectCard {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 15px;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-body);
+  width: 100%;
+  min-width: 0;
+}
+
+.subjectIcon {
+  width: 46px; height: 46px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+
+.subjectName {
+  font-size: 1.02rem;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.subjectSub { color: var(--ink-2); font-size: 0.76rem; margin-bottom: 10px; }
+
+.subjectTrack {
+  height: 9px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.subjectFill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width .7s cubic-bezier(.22,1,.36,1);
+}
+
+/* ── 6 · List cards (homework, tests) ── */
+.listCard {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-sm);
+  padding: 14px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-body);
+}
+
+.listIcon {
+  width: 44px; height: 44px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  flex: none;
+}
+
+.listInfo { flex: 1; min-width: 0; }
+
+.listTitle {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.96rem;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.listSub { font-size: 0.78rem; color: var(--ink-2); font-weight: 700; margin-top: 2px; }
+
+.chevron { color: var(--ink-3); font-size: 22px; flex: none; line-height: 1; }
+
+.joinBadge {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.84rem;
+  color: var(--primary);
+  background: var(--primary-soft);
+  border-radius: 10px;
+  padding: 6px 14px;
+  white-space: nowrap;
+  flex: none;
+}
+
+/* ── Grades / test results row ── */
+.gradesRow {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.gradeCard {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-sm);
+  padding: 14px 16px;
+  min-width: 110px;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-body);
+  flex: none;
+}
+
+.gradeScore {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--primary);
+  line-height: 1;
+}
+
+.gradeUnit { font-size: 0.5em; opacity: 0.6; }
+
+.gradeLabel {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-2);
+  margin-top: 6px;
+  max-width: 130px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Sidebar (desktop) ── */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: sticky;
+  top: 80px;
+}
+
+.sideCard {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.sideEyebrow {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 14px;
+}
+
+.levelPill {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--primary-soft);
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+
+.levelNum {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: var(--primary);
+  line-height: 1;
+}
+
+.levelLabel { font-size: 0.82rem; font-weight: 700; color: var(--primary); opacity: 0.75; }
+
+.xpMeta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink-2);
+  margin-bottom: 6px;
+}
+
+.track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary), var(--primary-deep));
+  transition: width .7s cubic-bezier(.22,1,.36,1);
+  position: relative;
+}
+
+.fill::after {
+  content: '';
+  position: absolute;
+  inset: 2px 4px auto 4px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.45);
+}
+
+.sideGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.sideStat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 6px;
+  background: var(--surface-3);
+  border-radius: 10px;
+  text-align: center;
+}
+
+.sideNum {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.sideLbl {
+  font-size: 0.58rem;
+  font-weight: 800;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.groupRow { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.groupChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--primary-soft);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* Mobile-only fallbacks — hidden while the sidebar is visible */
+.levelMobile { display: none; }
+.groupsMobile { display: none; }
+
+/* ══════════════════════════════════════════
+   TABLET — collapse sidebar (≤ 900px)
+   ══════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+    max-width: 560px;
+    padding: 22px 18px 110px;
+    gap: 0;
+  }
+  .sidebar { display: none; }
+  .levelMobile { display: block; margin-bottom: 16px; }
+  .groupsMobile { display: block; }
+}
+
+/* ══════════════════════════════════════════
+   MOBILE overrides (≤ 600px)
+   ══════════════════════════════════════════ */
+@media (max-width: 600px) {
+  .layout { padding: 16px 14px 100px; }
+  .greetH1 { font-size: 1.45rem; }
+  .heroCard { margin-bottom: 14px; }
+  .heroTitle { font-size: 1.25rem; }
+  .goalCard { padding: 15px; margin-bottom: 14px; }
+  .subjectsGrid { gap: 10px; }
+  .subjectCard { padding: 12px; }
+  .subjectName { font-size: 0.95rem; }
+  .listCard { padding: 12px; margin-bottom: 8px; }
+  .section { margin-bottom: 20px; }
+}

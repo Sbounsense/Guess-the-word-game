@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useRef } from 'react'
-import { supabase } from '../services/supabase.js'
+import { supabase } from '../lib/supabase.js'
 
 const AuthContext = createContext(null)
 
@@ -110,31 +110,31 @@ export function AuthProvider({ children }) {
     if (error) throw error
   }
 
+  const loginWithGoogle = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
+    })
+    if (error) throw error
+  }
+
   const signup = async (email, password, name, _role, avatarColor) => {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { name, avatarColor } },
-      // role is intentionally omitted — DB trigger always assigns 'student'
-    })
-    if (error) throw error
-    // If Supabase auto-confirmed the account (email confirmation disabled in the
-    // dashboard), sign out the auto-created session so the user must verify below.
-    if (data.session) {
-      await supabase.auth.signOut()
-    }
-    // Send a magic-link OTP for email verification. This triggers an actual email
-    // send regardless of the Supabase "Enable email confirmations" toggle, making
-    // it far more reliable than auth.resend which silently no-ops when that setting
-    // is off or rate-limits are hit.
-    const { error: otpError } = await supabase.auth.signInWithOtp({
-      email,
       options: {
-        shouldCreateUser: false,
+        data: { name, avatarColor },
         emailRedirectTo: `${window.location.origin}/auth/callback`,
       },
     })
-    if (otpError) throw otpError
+    if (error) throw error
+    // data.session is non-null only when email confirmations are disabled in Supabase.
+    // Sign out that auto-session so the user goes through the verify screen anyway.
+    if (data.session) {
+      await supabase.auth.signOut()
+    }
+    // Supabase already sent the confirmation email via signUp above.
+    // Do NOT call signInWithOtp here — it sends a second email and hits the rate limit.
     return { needsConfirmation: true }
   }
 
@@ -157,7 +157,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ currentUser, loading, login, signup, logout, refreshCurrentUser }}>
+    <AuthContext.Provider value={{ currentUser, loading, login, loginWithGoogle, signup, logout, refreshCurrentUser }}>
       {children}
     </AuthContext.Provider>
   )

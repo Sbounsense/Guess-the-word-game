@@ -1,18 +1,20 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.45);
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1000;
-  padding: 16px;
+  padding: var(--sp-md);
 }
 
 .modal {
-  background: var(--surface);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-lg);
+  background: var(--surface-low);
+  border: var(--card-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg), var(--glow-primary);
   width: 100%;
   max-height: 90vh;
   overflow-y: auto;
@@ -30,22 +32,26 @@
 }
 
 .title {
+  font-family: var(--font-head);
   font-size: 1.15rem;
   font-weight: 700;
+  color: var(--on-surface);
 }
 
 .close {
-  background: none;
-  border: none;
-  font-size: 1rem;
+  background: transparent;
+  border: 1px solid var(--outline-var);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
   cursor: pointer;
-  color: var(--text-muted);
+  color: var(--outline);
   padding: 4px 8px;
-  border-radius: 4px;
+  transition: all 0.15s;
 }
 
-.close:hover { background: var(--bg); }
-
-.body {
-  padding: 16px 24px 24px;
+.close:hover {
+  background: var(--surface-high);
+  color: var(--on-surface);
 }
+
+.body { padding: 16px 24px 24px; }

@@ -1,31 +1,44 @@
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 12px;
 }
 
 .badge {
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   padding: 14px 8px;
   text-align: center;
   position: relative;
-  border: 1px solid var(--border);
-  transition: border-color 0.13s, box-shadow 0.13s;
+  border: var(--card-border);
+  transition: transform 0.18s;
 }
 
 .earned {
   background: var(--surface);
-  box-shadow: var(--shadow);
-  border-color: var(--border-dark);
+  box-shadow: 0 0 12px rgba(208,188,255,0.1);
 }
 
-.earned:hover { box-shadow: var(--shadow-md); }
+.earned:hover { transform: translateY(-2px); }
 
 .locked {
-  background: var(--bg);
-  opacity: 0.45;
+  background: var(--surface-low);
+  opacity: 0.4;
 }
 
-.icon  { font-size: 1.6rem; display: block; }
-.name  { font-size: 0.68rem; font-weight: 600; display: block; margin-top: 6px; color: var(--text-muted); }
-.lock  { position: absolute; top: 5px; right: 6px; font-size: 0.65rem; }
+.icon { font-size: 1.8rem; display: block; }
+
+.name {
+  font-size: 0.72rem;
+  font-weight: 600;
+  display: block;
+  margin-top: 6px;
+  color: var(--outline);
+}
+
+.lock {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  font-size: 0.7rem;
+  opacity: 0.6;
+}
