@@ -1,4 +1,4 @@
-/* Full-screen PDF viewer + annotation overlay (pen / highlighter / eraser) */
+/* Full-screen PDF viewer with select-to-highlight text annotation */
 
 .overlay {
   position: fixed;
@@ -106,6 +106,8 @@
   transition: transform .08s ease, background .1s ease;
 }
 .toolBtn:active { transform: scale(0.92); }
+.toolBtn:disabled { opacity: 0.4; cursor: default; }
+.toolBtn:disabled:active { transform: none; }
 .toolBtnActive { background: var(--primary-soft); box-shadow: 0 0 0 2px var(--primary) inset; }
 
 .colorGroup { display: flex; align-items: center; gap: 8px; }
@@ -160,19 +162,66 @@
   line-height: 0;
 }
 
-.pageCanvas, .drawCanvas {
-  position: absolute;
-  top: 0;
-  left: 0;
+.pageCanvas {
+  position: relative;
   display: block;
 }
 
-.pageCanvas { position: relative; }
-
-.drawCanvas {
-  touch-action: none;
-  cursor: crosshair;
+/* Invisible selectable text, positioned by pdf.js's TextLayer to sit exactly
+   over the rendered glyphs — this is what makes native text selection (and
+   its built-in touch long-press handles) work at all. */
+.textLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  text-align: initial;
+  overflow: clip;
+  opacity: 1;
+  line-height: 1;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  caret-color: transparent;
+  --user-unit: 1;
+  --total-scale-factor: calc(var(--scale-factor, 1) * var(--user-unit));
 }
+.textLayer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.textLayer > :not(:global(.markedContent)),
+.textLayer :global(.markedContent) span:not(:global(.markedContent)) {
+  --font-height: 0;
+  font-size: calc(var(--total-scale-factor) * var(--font-height));
+}
+.textLayer :global(.markedContent) { display: contents; }
+.textLayer span[role="img"] { cursor: default; }
+
+.highlightLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.highlightRect {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+  border-radius: 3px;
+  mix-blend-mode: multiply;
+  opacity: 0.45;
+  transition: opacity .1s ease;
+}
+.highlightRect:hover { opacity: 0.65; }
 
 .pager {
   display: flex;
