@@ -291,6 +291,115 @@ export default function PdfAnnotator({ url, name, onClose }) {
     }
   }, [])
 
+  // Custom long-press-to-select for touch. Native long-press text selection
+  // over pdf.js-style text layers (many tiny, transparent, absolutely
+  // positioned spans) is a known, longstanding weak spot on mobile Safari —
+  // it frequently never starts at all, independent of any listener conflict.
+  // So on touch we don't depend on the OS's native gesture recognizer to
+  // *start* a selection at all: we run our own long-press timer and hit-test
+  // the caret position under the finger with caretRangeFromPoint, then drive
+  // the real Selection object as the finger drags. That still gets us native
+  // selection rendering and lets the existing selectionchange-driven commit
+  // logic below pick it up unchanged — only how the Range gets built differs.
+  useEffect(() => {
+    if (!isTouch || status !== 'ready') return
+    const layer = textLayerRef.current
+    if (!layer) return
+
+    const LONG_PRESS_MS = 400
+    const MOVE_CANCEL_PX = 10
+
+    let armTimer = null
+    let pressPoint = null
+    let anchorRange = null
+    let selecting = false
+
+    const caretRangeAt = (x, y) => {
+      if (document.caretRangeFromPoint) return document.caretRangeFromPoint(x, y)
+      if (document.caretPositionFromPoint) {
+        const pos = document.caretPositionFromPoint(x, y)
+        if (!pos) return null
+        const r = document.createRange()
+        r.setStart(pos.offsetNode, pos.offset)
+        r.collapse(true)
+        return r
+      }
+      return null
+    }
+
+    const extendSelectionTo = (x, y) => {
+      const focusRange = caretRangeAt(x, y)
+      if (!anchorRange || !focusRange) return
+      const range = document.createRange()
+      if (anchorRange.compareBoundaryPoints(Range.START_TO_START, focusRange) <= 0) {
+        range.setStart(anchorRange.startContainer, anchorRange.startOffset)
+        range.setEnd(focusRange.startContainer, focusRange.startOffset)
+      } else {
+        range.setStart(focusRange.startContainer, focusRange.startOffset)
+        range.setEnd(anchorRange.startContainer, anchorRange.startOffset)
+      }
+      const sel = window.getSelection()
+      sel.removeAllRanges()
+      sel.addRange(range)
+    }
+
+    const onDragMove = (e) => {
+      if (!selecting) return
+      e.preventDefault()
+      const t = e.touches[0]
+      extendSelectionTo(t.clientX, t.clientY)
+    }
+
+    const armSelection = (x, y) => {
+      anchorRange = caretRangeAt(x, y)
+      if (!anchorRange) return
+      selecting = true
+      navigator.vibrate?.(10)
+      layer.addEventListener('touchmove', onDragMove, { passive: false })
+      extendSelectionTo(x, y)
+    }
+
+    const reset = () => {
+      clearTimeout(armTimer)
+      armTimer = null
+      pressPoint = null
+      anchorRange = null
+      if (selecting) layer.removeEventListener('touchmove', onDragMove)
+      selecting = false
+    }
+
+    const onTouchStart = (e) => {
+      if (e.touches.length !== 1) { reset(); return }
+      const t = e.touches[0]
+      pressPoint = { x: t.clientX, y: t.clientY }
+      clearTimeout(armTimer)
+      armTimer = setTimeout(() => armSelection(t.clientX, t.clientY), LONG_PRESS_MS)
+    }
+
+    // Movement before the long-press threshold fires cancels the timer,
+    // leaving the touch to fall through to native scroll — same as a real
+    // press-and-hold-then-drag gesture requires holding still first.
+    const onEarlyMove = (e) => {
+      if (selecting || !pressPoint) return
+      const t = e.touches[0]
+      if (Math.hypot(t.clientX - pressPoint.x, t.clientY - pressPoint.y) > MOVE_CANCEL_PX) {
+        clearTimeout(armTimer)
+      }
+    }
+
+    layer.addEventListener('touchstart', onTouchStart, { passive: true })
+    layer.addEventListener('touchmove', onEarlyMove, { passive: true })
+    layer.addEventListener('touchend', reset, { passive: true })
+    layer.addEventListener('touchcancel', reset, { passive: true })
+    return () => {
+      layer.removeEventListener('touchstart', onTouchStart)
+      layer.removeEventListener('touchmove', onEarlyMove)
+      layer.removeEventListener('touchmove', onDragMove)
+      layer.removeEventListener('touchend', reset)
+      layer.removeEventListener('touchcancel', reset)
+    }
+  }, [isTouch, status, pageNum])
+
   const commitHighlights = useCallback((nextForPage) => {
     setByPage(prev => {
       const next = { ...prev, [pageNum]: nextForPage }

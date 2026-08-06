@@ -191,6 +191,14 @@
   caret-color: transparent;
   --user-unit: 1;
   --total-scale-factor: calc(var(--scale-factor, 1) * var(--user-unit));
+  /* pdf.js's TextLayer sets width/height via a CSS round(down, ..., var(--scale-round-x))
+     expression internally (see setLayerDimensions in pdf.mjs) — without these,
+     that expression is invalid, the container's laid-out width collapses to 0
+     (its children are all position:absolute, so they don't establish an
+     auto/shrink-to-fit size), and the whole layer becomes unhittable by any
+     pointer or touch event even though it's still visibly "there" in the DOM. */
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
 }
 .textLayer :is(span, br) {
   color: transparent;
