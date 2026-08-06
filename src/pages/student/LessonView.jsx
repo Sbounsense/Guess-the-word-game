@@ -37,83 +37,92 @@ export default function LessonView() {
   const deck = lesson.deckId ? getDeck(lesson.deckId) : null
   const youtubeId = extractYoutubeId(lesson.youtube_url)
   const pdfs = lesson.pdf_attachments || []
+  const hasSidebar = Boolean(deck) || pdfs.length > 0
 
   const paragraphs = (lesson.content || '').split('\n').filter(Boolean)
 
   return (
     <div className="eq">
-      <div className="eq-pad eq-stagger">
+      <div className={`${styles.wrap} eq-stagger`}>
         <button className={`eq-chip ${styles.back}`} onClick={() => navigate(`/modules/${moduleId}`)}>
           {t('lesson.module')}
         </button>
         <h1 className={styles.pageTitle}>{lesson.title}</h1>
 
-        {/* Lesson content */}
-        <div className={`eq-card ${styles.content}`}>
-          {paragraphs.map((p, i) => {
-            if (p.startsWith('**') && p.endsWith('**')) {
-              return <h3 key={i} className={styles.heading}>{p.slice(2, -2)}</h3>
-            }
-            if (p.startsWith('- ')) {
-              return <li key={i} className={styles.li}>{p.slice(2)}</li>
-            }
-            return <p key={i} className={styles.para}>{p}</p>
-          })}
-        </div>
-
-        <AiTeacher lessonTitle={lesson.title} lessonContent={lesson.content} />
-
-        {/* YouTube embed */}
-        {youtubeId && (
-          <div className={styles.videoSection}>
-            <h3 className={styles.sectionTitle}>{t('lesson.video')}</h3>
-            <div className={styles.videoWrapper}>
-              <iframe
-                src={`https://www.youtube.com/embed/${youtubeId}`}
-                title={lesson.title}
-                frameBorder="0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                className={styles.videoFrame}
-              />
+        <div className={hasSidebar ? styles.layout : undefined}>
+          <div className={styles.main}>
+            {/* Lesson content */}
+            <div className={`eq-card ${styles.content}`}>
+              {paragraphs.map((p, i) => {
+                if (p.startsWith('**') && p.endsWith('**')) {
+                  return <h3 key={i} className={styles.heading}>{p.slice(2, -2)}</h3>
+                }
+                if (p.startsWith('- ')) {
+                  return <li key={i} className={styles.li}>{p.slice(2)}</li>
+                }
+                return <p key={i} className={styles.para}>{p}</p>
+              })}
             </div>
-          </div>
-        )}
 
-        {/* PDF materials */}
-        {pdfs.length > 0 && (
-          <div className={styles.pdfSection}>
-            <h3 className={styles.sectionTitle}>{t('lesson.materials')}</h3>
-            <div className={styles.pdfList}>
-              {pdfs.map(p => (
-                <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className={`eq-card eq-tap ${styles.pdfLink}`}>
-                  <span className={styles.pdfTile}>📄</span>
-                  <span className={styles.pdfName}>{p.name}</span>
-                  <span className={styles.pdfDownload}>{t('lesson.download')}</span>
-                </a>
-              ))}
-            </div>
-          </div>
-        )}
+            <AiTeacher lessonTitle={lesson.title} lessonContent={lesson.content} />
 
-        {/* Practice deck */}
-        {deck && (
-          <div className={`eq-card ${styles.practiceCard}`}>
-            <div className={styles.practiceInfo}>
-              <span className={styles.practiceTile}>📖</span>
-              <div className={styles.practiceText}>
-                <div className={styles.practiceTitle}>{t('lesson.practiceDeck', { title: deck.title })}</div>
-                <div className={styles.practiceCount}>{t('lesson.cardsCount', { n: (deck.cards || []).length })}</div>
+            {/* YouTube embed */}
+            {youtubeId && (
+              <div className={styles.videoSection}>
+                <h3 className={styles.sectionTitle}>{t('lesson.video')}</h3>
+                <div className={styles.videoWrapper}>
+                  <iframe
+                    src={`https://www.youtube.com/embed/${youtubeId}`}
+                    title={lesson.title}
+                    frameBorder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className={styles.videoFrame}
+                  />
+                </div>
               </div>
-            </div>
-            <button
-              className="eq-btn"
-              onClick={() => navigate(`/study/${deck.id}?from=/modules/${moduleId}/lessons/${lessonId}`)}
-            >
-              {t('lesson.studyDeck')}
-            </button>
+            )}
           </div>
-        )}
+
+          {hasSidebar && (
+            <aside className={styles.sidebar}>
+              {/* Practice deck */}
+              {deck && (
+                <div className={`eq-card ${styles.practiceCard}`}>
+                  <div className={styles.practiceInfo}>
+                    <span className={styles.practiceTile}>📖</span>
+                    <div className={styles.practiceText}>
+                      <div className={styles.practiceTitle}>{t('lesson.practiceDeck', { title: deck.title })}</div>
+                      <div className={styles.practiceCount}>{t('lesson.cardsCount', { n: (deck.cards || []).length })}</div>
+                    </div>
+                  </div>
+                  <button
+                    className="eq-btn"
+                    onClick={() => navigate(`/study/${deck.id}?from=/modules/${moduleId}/lessons/${lessonId}`)}
+                  >
+                    {t('lesson.studyDeck')}
+                  </button>
+                </div>
+              )}
+
+              {/* PDF materials */}
+              {pdfs.length > 0 && (
+                <div className={styles.pdfSection}>
+                  <h3 className={styles.sectionTitle}>{t('lesson.materials')}</h3>
+                  <div className={styles.pdfList}>
+                    {pdfs.map(p => (
+                      <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className={`eq-card eq-tap ${styles.pdfLink}`}>
+                        <span className={styles.pdfTile}>📄</span>
+                        <span className={styles.pdfName}>{p.name}</span>
+                        <span className={styles.pdfDownload}>{t('lesson.download')}</span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </aside>
+          )}
+        </div>
       </div>
     </div>
   )

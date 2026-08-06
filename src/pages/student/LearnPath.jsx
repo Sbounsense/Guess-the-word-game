@@ -42,7 +42,7 @@ export default function LearnPath() {
 
   return (
     <div className="eq">
-      <div className="eq-pad eq-stagger">
+      <div className={`${styles.wrap} eq-stagger`}>
         {myModules.map((mod, mi) => {
           const lessons = (mod.lessonIds || [])
             .map(id => allLessons.find(l => l.id === id))
@@ -90,7 +90,7 @@ export default function LearnPath() {
                   return (
                     <Fragment key={lesson.id}>
                       {i > 0 && <div className={`eq-path-line ${states[i - 1] === 'done' ? 'done' : 'todo'}`} />}
-                      <div className={styles.nodeWrap} style={{ transform: `translateX(${offset}px)` }}>
+                      <div className={styles.nodeWrap} style={{ '--offset': `${offset}px` }}>
                         {isCurrent && (
                           <div className={`eq-pop ${styles.startBubble}`}>
                             {t('eq.start')}

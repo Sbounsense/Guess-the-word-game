@@ -1,5 +1,16 @@
 /* LessonView — eq playful theme (scoped under .eq) */
 
+/* default = phone width, same as the shared .eq-pad; widens on larger
+   screens below via .layout so practice-deck/materials become a sidebar
+   instead of piling up under a narrow reading column. */
+.wrap {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 22px 18px 110px;
+}
+
+.main { min-width: 0; }
+
 .notFound {
   background: var(--surface);
   border: 1px dashed var(--line-strong);
@@ -85,7 +96,7 @@
 }
 
 /* ── PDF materials ── */
-.pdfSection { margin-top: 22px; }
+.pdfSection { margin-top: 0; }
 
 .pdfList {
   display: flex;
@@ -138,9 +149,16 @@
   flex: none;
 }
 
+/* ── Sidebar (practice deck + materials) ── */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin-top: 22px;
+}
+
 /* ── Practice deck card ── */
 .practiceCard {
-  margin-top: 22px;
   padding: 18px;
   display: flex;
   flex-direction: column;
@@ -185,4 +203,20 @@
   .pageTitle { font-size: 1.35rem; }
   .content { padding: 16px 15px; }
   .practiceCard { padding: 15px; }
+}
+
+/* ── Desktop / laptop: practice deck + materials move into a sticky side
+   rail next to the lesson content instead of stacking under a narrow
+   phone-width column with empty space on either side. ── */
+@media (min-width: 900px) {
+  .wrap { max-width: 1080px; padding: 32px 24px 80px; }
+  .pageTitle { font-size: 1.9rem; }
+  .content { padding: 26px 28px; font-size: 1.02rem; }
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 28px;
+    align-items: start;
+  }
+  .sidebar { margin-top: 0; position: sticky; top: 80px; }
 }
