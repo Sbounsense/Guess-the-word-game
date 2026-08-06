@@ -71,28 +71,12 @@ export default function LessonView() {
             </div>
 
             <AiTeacher lessonTitle={lesson.title} lessonContent={lesson.content} />
-
-            {/* YouTube embed */}
-            {youtubeId && (
-              <div className={styles.videoSection}>
-                <h3 className={styles.sectionTitle}>{t('lesson.video')}</h3>
-                <div className={styles.videoWrapper}>
-                  <iframe
-                    src={`https://www.youtube.com/embed/${youtubeId}`}
-                    title={lesson.title}
-                    frameBorder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    className={styles.videoFrame}
-                  />
-                </div>
-              </div>
-            )}
           </div>
 
           {hasSidebar && (
             <aside className={styles.sidebar}>
-              {/* Practice deck */}
+              {/* Practice deck — the primary action, so it leads the sidebar
+                  and (via DOM order) comes before the video on mobile too. */}
               {deck && (
                 <div className={`eq-card ${styles.practiceCard}`}>
                   <div className={styles.practiceInfo}>
@@ -134,6 +118,26 @@ export default function LessonView() {
             </aside>
           )}
         </div>
+
+        {/* YouTube embed — full width below the content/sidebar grid rather
+            than squeezed into the narrower main column, which used to leave
+            a large unused gutter beside it on desktop once the (naturally
+            shorter) sidebar ran out of content above. */}
+        {youtubeId && (
+          <div className={styles.videoSection}>
+            <h3 className={styles.sectionTitle}>{t('lesson.video')}</h3>
+            <div className={styles.videoWrapper}>
+              <iframe
+                src={`https://www.youtube.com/embed/${youtubeId}`}
+                title={lesson.title}
+                frameBorder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className={styles.videoFrame}
+              />
+            </div>
+          </div>
+        )}
       </div>
 
       {activePdf && (
