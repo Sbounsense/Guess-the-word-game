@@ -274,11 +274,6 @@
   text-align: center;
 }
 
-.overlayTouch { padding: 0; }
-.overlayTouch .sheet { width: 100%; height: 100%; border-radius: 0; max-height: 100%; }
-.overlayTouch .titleText { font-size: 0.92rem; }
-.overlayTouch .toolBtn { width: 36px; height: 36px; font-size: 0.95rem; }
-
 @media (max-width: 700px) {
   .overlay { padding: 0; }
   .sheet { width: 100%; height: 100%; border-radius: 0; max-height: 100%; }

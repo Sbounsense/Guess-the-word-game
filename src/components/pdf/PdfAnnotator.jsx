@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback, useMemo } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import * as pdfjsLib from 'pdfjs-dist'
 import { TextLayer } from 'pdfjs-dist'
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
@@ -39,11 +39,6 @@ function saveLocalAnnotations(url, byPage) {
 export default function PdfAnnotator({ url, name, onClose }) {
   const { currentUser } = useAuth()
   const studentId = currentUser?.id
-
-  const isTouch = useMemo(
-    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 700px)').matches,
-    []
-  )
 
   const [status, setStatus] = useState('loading') // loading | ready | error
   const [numPages, setNumPages] = useState(0)
@@ -291,101 +286,6 @@ export default function PdfAnnotator({ url, name, onClose }) {
     }
   }, [])
 
-  // Custom long-press-to-select for touch. Native long-press text selection
-  // over pdf.js-style text layers (many tiny, transparent, absolutely
-  // positioned spans) is a known, longstanding weak spot on mobile Safari —
-  // it frequently never starts at all, independent of any listener conflict.
-  // So on touch we don't depend on the OS's native gesture recognizer to
-  // *start* a selection: we run our own long-press timer, hit-test the caret
-  // position under the finger with caretRangeFromPoint, and seed a
-  // word-level selection there with Selection.modify(). That's it — we do
-  // NOT keep driving the Range on every subsequent touchmove. Once a real
-  // Selection exists, iOS shows its own native selection handles and takes
-  // over dragging/extending it perfectly well on its own; an earlier version
-  // of this kept rebuilding the Range on every touchmove to manually extend
-  // it, which fought with the native handle-drag gesture for control and
-  // produced runaway "selects the whole page" results. selectionchange
-  // (listened to below) picks up whatever the user does with the native
-  // handles afterward, unchanged.
-  useEffect(() => {
-    if (!isTouch || status !== 'ready') return
-    const layer = textLayerRef.current
-    if (!layer) return
-
-    const LONG_PRESS_MS = 400
-    const MOVE_CANCEL_PX = 10
-
-    let armTimer = null
-    let pressPoint = null
-
-    const caretRangeAt = (x, y) => {
-      if (document.caretRangeFromPoint) return document.caretRangeFromPoint(x, y)
-      if (document.caretPositionFromPoint) {
-        const pos = document.caretPositionFromPoint(x, y)
-        if (!pos) return null
-        const r = document.createRange()
-        r.setStart(pos.offsetNode, pos.offset)
-        r.collapse(true)
-        return r
-      }
-      return null
-    }
-
-    const armSelection = (x, y) => {
-      const range = caretRangeAt(x, y)
-      if (!range) return
-      const sel = window.getSelection()
-      sel.removeAllRanges()
-      sel.addRange(range)
-      // Expand the collapsed caret to the enclosing word, then step back —
-      // native selection handles take it from here.
-      try {
-        sel.modify('move', 'backward', 'word')
-        sel.modify('extend', 'forward', 'word')
-      } catch {
-        // Selection.modify isn't supported — leave the collapsed caret;
-        // the user can still drag out a selection with native handles.
-      }
-      navigator.vibrate?.(10)
-    }
-
-    const reset = () => {
-      clearTimeout(armTimer)
-      armTimer = null
-      pressPoint = null
-    }
-
-    const onTouchStart = (e) => {
-      if (e.touches.length !== 1) { reset(); return }
-      const t = e.touches[0]
-      pressPoint = { x: t.clientX, y: t.clientY }
-      clearTimeout(armTimer)
-      armTimer = setTimeout(() => armSelection(t.clientX, t.clientY), LONG_PRESS_MS)
-    }
-
-    // Movement before the long-press threshold fires cancels the timer,
-    // leaving the touch to fall through to native scroll — same as a real
-    // press-and-hold-then-drag gesture requires holding still first.
-    const onEarlyMove = (e) => {
-      if (!pressPoint) return
-      const t = e.touches[0]
-      if (Math.hypot(t.clientX - pressPoint.x, t.clientY - pressPoint.y) > MOVE_CANCEL_PX) {
-        clearTimeout(armTimer)
-      }
-    }
-
-    layer.addEventListener('touchstart', onTouchStart, { passive: true })
-    layer.addEventListener('touchmove', onEarlyMove, { passive: true })
-    layer.addEventListener('touchend', reset, { passive: true })
-    layer.addEventListener('touchcancel', reset, { passive: true })
-    return () => {
-      layer.removeEventListener('touchstart', onTouchStart)
-      layer.removeEventListener('touchmove', onEarlyMove)
-      layer.removeEventListener('touchend', reset)
-      layer.removeEventListener('touchcancel', reset)
-    }
-  }, [isTouch, status, pageNum])
-
   const commitHighlights = useCallback((nextForPage) => {
     setByPage(prev => {
       const next = { ...prev, [pageNum]: nextForPage }
@@ -473,7 +373,7 @@ export default function PdfAnnotator({ url, name, onClose }) {
   const pageHighlights = byPage[pageNum] || []
 
   return (
-    <div className={`${styles.overlay} ${isTouch ? styles.overlayTouch : ''}`} onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
+    <div className={styles.overlay} onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div className={styles.sheet}>
         <div className={styles.topBar}>
           <div className={styles.titleBlock}>
@@ -513,7 +413,7 @@ export default function PdfAnnotator({ url, name, onClose }) {
           </div>
 
           <span className={styles.hint}>
-            {isTouch ? 'Press and hold text, then drag to highlight' : 'Click and drag over text to highlight it'}
+            Select text to highlight it
           </span>
         </div>
 
