@@ -225,6 +225,15 @@ export default function PdfAnnotator({ url, name, onClose }) {
 
   // Two-finger pinch-to-zoom + pan. A single finger is left to the browser's
   // native text selection (long-press-and-drag) and native scroll.
+  //
+  // The touchmove listener is only attached while a second finger is
+  // actually down, and detached the instant it lifts. A *permanently*
+  // registered non-passive touchmove listener anywhere upstream of the text
+  // layer makes mobile Safari (and some Android browsers) refuse to even
+  // start native long-press text selection — it can't know in advance
+  // whether the listener will preventDefault(), so it just declines to
+  // start the selection gesture at all rather than risk a conflict, even
+  // though the handler itself no-ops for single-finger touches.
   useEffect(() => {
     const wrap = canvasWrapRef.current
     if (!wrap) return
@@ -232,19 +241,6 @@ export default function PdfAnnotator({ url, name, onClose }) {
 
     const touchDist = (t0, t1) => Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY)
     const touchMid = (t0, t1) => ({ x: (t0.clientX + t1.clientX) / 2, y: (t0.clientY + t1.clientY) / 2 })
-
-    const onTouchStart = (e) => {
-      if (e.touches.length !== 2) return
-      const [t0, t1] = e.touches
-      pinch = {
-        startDist: touchDist(t0, t1),
-        startZoom: zoomRef.current,
-        startMid: touchMid(t0, t1),
-        startScrollLeft: wrap.scrollLeft,
-        startScrollTop: wrap.scrollTop,
-        lastAppliedZoom: zoomRef.current,
-      }
-    }
 
     const onTouchMove = (e) => {
       if (!pinch || e.touches.length !== 2) return
@@ -261,12 +257,30 @@ export default function PdfAnnotator({ url, name, onClose }) {
       }
     }
 
+    const endPinch = () => {
+      pinch = null
+      wrap.removeEventListener('touchmove', onTouchMove)
+    }
+
+    const onTouchStart = (e) => {
+      if (e.touches.length !== 2) return
+      const [t0, t1] = e.touches
+      pinch = {
+        startDist: touchDist(t0, t1),
+        startZoom: zoomRef.current,
+        startMid: touchMid(t0, t1),
+        startScrollLeft: wrap.scrollLeft,
+        startScrollTop: wrap.scrollTop,
+        lastAppliedZoom: zoomRef.current,
+      }
+      wrap.addEventListener('touchmove', onTouchMove, { passive: false })
+    }
+
     const onTouchEnd = (e) => {
-      if (e.touches.length < 2) pinch = null
+      if (e.touches.length < 2) endPinch()
     }
 
     wrap.addEventListener('touchstart', onTouchStart, { passive: true })
-    wrap.addEventListener('touchmove', onTouchMove, { passive: false })
     wrap.addEventListener('touchend', onTouchEnd, { passive: true })
     wrap.addEventListener('touchcancel', onTouchEnd, { passive: true })
     return () => {
