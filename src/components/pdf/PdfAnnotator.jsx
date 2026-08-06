@@ -167,6 +167,7 @@ export default function PdfAnnotator({ url, name, onClose }) {
             <button className={styles.zoomLabel} onClick={zoomReset} title="Reset zoom">{Math.round(zoom * 100)}%</button>
             <button className={styles.toolBtn} onClick={zoomIn} disabled={zoom >= MAX_ZOOM} title="Zoom in">+</button>
           </div>
+          {numPages > 1 && <span className={styles.pageLabel}>Page {pageNum} of {numPages}</span>}
         </div>
 
         <div className={styles.canvasWrap} ref={canvasWrapRef}>
@@ -180,15 +181,24 @@ export default function PdfAnnotator({ url, name, onClose }) {
           <div className={styles.canvasStack} style={{ display: status === 'ready' ? 'block' : 'none' }}>
             <canvas ref={pageCanvasRef} className={styles.pageCanvas} />
           </div>
-        </div>
 
-        {status === 'ready' && numPages > 1 && (
-          <div className={styles.pager}>
-            <button className={styles.pagerBtn} disabled={pageNum <= 1} onClick={() => setPageNum(p => p - 1)}>← Prev</button>
-            <span className={styles.pageLabel}>Page {pageNum} of {numPages}</span>
-            <button className={styles.pagerBtn} disabled={pageNum >= numPages} onClick={() => setPageNum(p => p + 1)}>Next →</button>
-          </div>
-        )}
+          {status === 'ready' && numPages > 1 && (
+            <>
+              <button
+                className={`${styles.navArrow} ${styles.navArrowLeft}`}
+                disabled={pageNum <= 1}
+                onClick={() => setPageNum(p => p - 1)}
+                aria-label="Previous page"
+              >←</button>
+              <button
+                className={`${styles.navArrow} ${styles.navArrowRight}`}
+                disabled={pageNum >= numPages}
+                onClick={() => setPageNum(p => p + 1)}
+                aria-label="Next page"
+              >→</button>
+            </>
+          )}
+        </div>
       </div>
     </div>
   )

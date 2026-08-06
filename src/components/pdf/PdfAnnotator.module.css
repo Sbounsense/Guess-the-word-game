@@ -113,6 +113,7 @@
 }
 
 .canvasWrap {
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -122,6 +123,34 @@
   justify-content: center;
   padding: 20px;
 }
+
+/* Positioned relative to canvasWrap itself (not its scrolled content), so
+   these stay put over the visible viewport at any scroll/zoom position. */
+.navArrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow);
+  opacity: 0.9;
+  transition: transform .08s ease, opacity .1s ease;
+  z-index: 2;
+  -webkit-tap-highlight-color: transparent;
+}
+.navArrow:hover { opacity: 1; }
+.navArrow:not(:disabled):active { transform: translateY(-50%) scale(0.9); }
+.navArrow:disabled { opacity: 0.25; cursor: default; }
+.navArrowLeft { left: 12px; }
+.navArrowRight { right: 12px; }
 
 .state {
   margin: auto;
@@ -143,40 +172,12 @@
   display: block;
 }
 
-.pager {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 8px 18px;
-  border-top: 1px solid var(--line);
-  flex: none;
-}
-
-.pagerBtn {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 0.82rem;
-  color: var(--primary);
-  background: var(--surface);
-  border: none;
-  border-radius: 999px;
-  padding: 8px 14px;
-  min-height: 36px;
-  cursor: pointer;
-  box-shadow: 0 0 0 2px var(--line-strong) inset, 0 2px 0 var(--line-strong);
-  transition: transform .07s ease, box-shadow .07s ease, opacity .1s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-.pagerBtn:not(:disabled):active { transform: translateY(2px); box-shadow: 0 0 0 2px var(--line-strong) inset; }
-.pagerBtn:disabled { opacity: 0.4; cursor: default; }
-
 .pageLabel {
   font-size: 0.8rem;
   font-weight: 700;
   color: var(--ink-2);
-  min-width: 90px;
-  text-align: center;
+  margin-left: auto;
+  white-space: nowrap;
 }
 
 @media (max-width: 700px) {
