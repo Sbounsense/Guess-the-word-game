@@ -23,6 +23,11 @@
   background: linear-gradient(145deg, var(--primary), #9B6BFF);
   box-shadow: 0 6px 0 var(--primary-deep), var(--shadow);
   transition: transform .08s ease;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  touch-action: manipulation;
+  user-select: none;
 }
 .circle:not(:disabled):active { transform: translateY(3px); box-shadow: 0 3px 0 var(--primary-deep); }
 .circle:disabled { cursor: default; }

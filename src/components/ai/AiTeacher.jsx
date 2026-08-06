@@ -76,16 +76,28 @@ export default function AiTeacher({ lessonTitle, lessonContent }) {
     recognition.interimResults = true
     recognition.maxAlternatives = 1
 
+    let recognitionError = null
+
     recognition.onresult = (event) => {
       let text = ''
       for (let i = 0; i < event.results.length; i++) text += event.results[i][0].transcript
       transcriptRef.current = text
       setTranscript(text)
     }
-    recognition.onerror = () => {
-      fail(new Error('Could not hear you — click Raise Hand to try again.'))
+    recognition.onerror = (event) => {
+      recognitionError = event.error === 'no-speech'
+        ? "Didn't catch that — click Raise Hand to try again."
+        : event.error === 'not-allowed' || event.error === 'service-not-allowed'
+        ? 'Microphone access is blocked — allow it in your browser settings, then try again.'
+        : 'Could not hear you — click Raise Hand to try again.'
     }
+    // onend always fires after onerror, so only fall through to asking the
+    // question when recognition actually ended cleanly.
     recognition.onend = () => {
+      if (recognitionError) {
+        fail(new Error(recognitionError))
+        return
+      }
       askQuestion()
     }
 
