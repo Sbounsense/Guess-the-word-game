@@ -296,11 +296,17 @@ export default function PdfAnnotator({ url, name, onClose }) {
   // positioned spans) is a known, longstanding weak spot on mobile Safari —
   // it frequently never starts at all, independent of any listener conflict.
   // So on touch we don't depend on the OS's native gesture recognizer to
-  // *start* a selection at all: we run our own long-press timer and hit-test
-  // the caret position under the finger with caretRangeFromPoint, then drive
-  // the real Selection object as the finger drags. That still gets us native
-  // selection rendering and lets the existing selectionchange-driven commit
-  // logic below pick it up unchanged — only how the Range gets built differs.
+  // *start* a selection: we run our own long-press timer, hit-test the caret
+  // position under the finger with caretRangeFromPoint, and seed a
+  // word-level selection there with Selection.modify(). That's it — we do
+  // NOT keep driving the Range on every subsequent touchmove. Once a real
+  // Selection exists, iOS shows its own native selection handles and takes
+  // over dragging/extending it perfectly well on its own; an earlier version
+  // of this kept rebuilding the Range on every touchmove to manually extend
+  // it, which fought with the native handle-drag gesture for control and
+  // produced runaway "selects the whole page" results. selectionchange
+  // (listened to below) picks up whatever the user does with the native
+  // handles afterward, unchanged.
   useEffect(() => {
     if (!isTouch || status !== 'ready') return
     const layer = textLayerRef.current
@@ -311,8 +317,6 @@ export default function PdfAnnotator({ url, name, onClose }) {
 
     let armTimer = null
     let pressPoint = null
-    let anchorRange = null
-    let selecting = false
 
     const caretRangeAt = (x, y) => {
       if (document.caretRangeFromPoint) return document.caretRangeFromPoint(x, y)
@@ -327,45 +331,28 @@ export default function PdfAnnotator({ url, name, onClose }) {
       return null
     }
 
-    const extendSelectionTo = (x, y) => {
-      const focusRange = caretRangeAt(x, y)
-      if (!anchorRange || !focusRange) return
-      const range = document.createRange()
-      if (anchorRange.compareBoundaryPoints(Range.START_TO_START, focusRange) <= 0) {
-        range.setStart(anchorRange.startContainer, anchorRange.startOffset)
-        range.setEnd(focusRange.startContainer, focusRange.startOffset)
-      } else {
-        range.setStart(focusRange.startContainer, focusRange.startOffset)
-        range.setEnd(anchorRange.startContainer, anchorRange.startOffset)
-      }
+    const armSelection = (x, y) => {
+      const range = caretRangeAt(x, y)
+      if (!range) return
       const sel = window.getSelection()
       sel.removeAllRanges()
       sel.addRange(range)
-    }
-
-    const onDragMove = (e) => {
-      if (!selecting) return
-      e.preventDefault()
-      const t = e.touches[0]
-      extendSelectionTo(t.clientX, t.clientY)
-    }
-
-    const armSelection = (x, y) => {
-      anchorRange = caretRangeAt(x, y)
-      if (!anchorRange) return
-      selecting = true
+      // Expand the collapsed caret to the enclosing word, then step back —
+      // native selection handles take it from here.
+      try {
+        sel.modify('move', 'backward', 'word')
+        sel.modify('extend', 'forward', 'word')
+      } catch {
+        // Selection.modify isn't supported — leave the collapsed caret;
+        // the user can still drag out a selection with native handles.
+      }
       navigator.vibrate?.(10)
-      layer.addEventListener('touchmove', onDragMove, { passive: false })
-      extendSelectionTo(x, y)
     }
 
     const reset = () => {
       clearTimeout(armTimer)
       armTimer = null
       pressPoint = null
-      anchorRange = null
-      if (selecting) layer.removeEventListener('touchmove', onDragMove)
-      selecting = false
     }
 
     const onTouchStart = (e) => {
@@ -380,7 +367,7 @@ export default function PdfAnnotator({ url, name, onClose }) {
     // leaving the touch to fall through to native scroll — same as a real
     // press-and-hold-then-drag gesture requires holding still first.
     const onEarlyMove = (e) => {
-      if (selecting || !pressPoint) return
+      if (!pressPoint) return
       const t = e.touches[0]
       if (Math.hypot(t.clientX - pressPoint.x, t.clientY - pressPoint.y) > MOVE_CANCEL_PX) {
         clearTimeout(armTimer)
@@ -394,7 +381,6 @@ export default function PdfAnnotator({ url, name, onClose }) {
     return () => {
       layer.removeEventListener('touchstart', onTouchStart)
       layer.removeEventListener('touchmove', onEarlyMove)
-      layer.removeEventListener('touchmove', onDragMove)
       layer.removeEventListener('touchend', reset)
       layer.removeEventListener('touchcancel', reset)
     }
@@ -424,7 +410,17 @@ export default function PdfAnnotator({ url, name, onClose }) {
       const canvas = pageCanvasRef.current
       if (!container || !canvas) return
       const range = sel.getRangeAt(0)
-      if (!container.contains(range.commonAncestorContainer)) return
+      // commonAncestorContainer alone is too fragile — WebKit's double-click
+      // word-selection can anchor a boundary point at a parent element (one
+      // level above the text layer) using element+childIndex addressing even
+      // though the selected text is entirely inside it, which bubbles the
+      // commonAncestorContainer up past our container. Checking start/end
+      // individually catches that: at least one of them is reliably the real
+      // text node the selection actually touched.
+      const inLayer = container.contains(range.commonAncestorContainer)
+        || container.contains(range.startContainer)
+        || container.contains(range.endContainer)
+      if (!inLayer) return
 
       const canvasRect = canvas.getBoundingClientRect()
       const rects = Array.from(range.getClientRects())
