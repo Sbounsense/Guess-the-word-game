@@ -18,6 +18,7 @@ export function DataProvider({ children }) {
   const [weeklyTestResults, setWeeklyTestResults] = useState([])
   const [gamificationRows, setGamificationRows] = useState([])
   const [completions, setCompletions] = useState([])
+  const [tasks, setTasks]             = useState([])
   const [loading, setLoading]         = useState(true)
   const [saveError, setSaveError]     = useState(null)
   const [saveToast, setSaveToast]     = useState(null)
@@ -40,7 +41,7 @@ export function DataProvider({ children }) {
     loadingRef.current = true
     setLoading(true)
     try {
-      const [s, u, d, m, l, h, sub, prog, g, wt, wtr, gam, comp] = await Promise.all([
+      const [s, u, d, m, l, h, sub, prog, g, wt, wtr, gam, comp, tsk] = await Promise.all([
         supabase.from('subjects').select('*'),
         supabase.from('profiles').select('*'),
         supabase.from('decks').select('*'),
@@ -54,6 +55,7 @@ export function DataProvider({ children }) {
         supabase.from('weekly_test_results').select('*'),
         supabase.from('gamification').select('*'),
         supabase.from('completions').select('*'),
+        supabase.from('tasks').select('*'),
       ])
       if (!s.error)    setSubjects(s.data)
       if (!u.error)    setUsers(u.data)
@@ -68,6 +70,7 @@ export function DataProvider({ children }) {
       if (!wtr.error)  setWeeklyTestResults(wtr.data)
       if (!gam.error)  setGamificationRows(gam.data)
       if (!comp.error) setCompletions(comp.data)
+      if (!tsk.error)  setTasks(tsk.data)
     } finally {
       loadingRef.current = false
       setLoading(false)
@@ -77,12 +80,17 @@ export function DataProvider({ children }) {
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (session) {
-        loadAll()
+        // Deferred to a new macrotask: calling loadAll() (which does supabase.from()
+        // calls that internally call getSession()) synchronously here deadlocks,
+        // because getSession() waits on the same auth lock this callback is running
+        // inside of — so loading would never resolve and every protected page would
+        // hang on its spinner forever. Same reasoning as AuthContext's SIGNED_IN defer.
+        setTimeout(() => loadAll(), 0)
       } else {
         setSubjects([]); setUsers([]); setDecks([]); setModules([])
         setLessons([]); setHomework([]); setSubmissions([]); setProgress([])
         setGroups([]); setWeeklyTests([]); setWeeklyTestResults([])
-        setGamificationRows([]); setCompletions([])
+        setGamificationRows([]); setCompletions([]); setTasks([])
         setLoading(false)
       }
     })
@@ -309,6 +317,11 @@ export function DataProvider({ children }) {
     const row = gamificationRows.find(g => g.userId === userId)
     return row ? { ...row, badges: row.badges || [] } : defaultGamification(userId)
   }
+  const getAllGamification = () => {
+    const map = {}
+    gamificationRows.forEach(g => { map[g.userId] = { ...g, badges: g.badges || [] } })
+    return map
+  }
   const setUserGamification = async (userId, stats) => {
     const row = { ...stats, userId }
     setGamificationRows(prev => {
@@ -327,6 +340,36 @@ export function DataProvider({ children }) {
     setCompletions(prev => [...prev, row])
     const { error } = await supabase.from('completions').upsert(row)
     if (error) showToast('Failed to save completion: ' + error.message, true)
+  }
+
+  // ── Personal tasks ────────────────────────────────────────────────────────
+  const getTasks = (userId) => tasks.filter(t => t.userId === userId)
+  const saveTask = async (task) => {
+    const row = { ...task, id: task.id || genId('task'), createdAt: task.createdAt || new Date().toISOString() }
+    setTasks(prev => {
+      const exists = prev.some(t => t.id === row.id)
+      return exists ? prev.map(t => t.id === row.id ? row : t) : [...prev, row]
+    })
+    const { error } = await supabase.from('tasks').upsert(row)
+    if (error) showToast('Failed to save task: ' + error.message, true)
+  }
+  const deleteTask = async (id) => {
+    setTasks(prev => prev.filter(t => t.id !== id))
+    const { error } = await supabase.from('tasks').delete().eq('id', id)
+    if (error) showToast('Failed to delete task: ' + error.message, true)
+  }
+
+  // ── Submissions (partial update used by grading) ───────────────────────────
+  const updateSubmission = async (submissionId, patch) => {
+    const { data, error } = await supabase.from('submissions')
+      .update(patch)
+      .eq('id', submissionId)
+      .select()
+      .single()
+    if (error) { showToast('Failed to save grade: ' + error.message, true); return }
+    showToast('Grade saved ✓')
+    setSubmissions(prev => prev.map(s => s.id === submissionId ? { ...s, ...patch } : s))
+    return data
   }
 
   // ── File Upload (Supabase Storage) ───────────────────────────────────────
@@ -354,8 +397,10 @@ export function DataProvider({ children }) {
       getProgress, saveProgress,
       getWeeklyTests, saveWeeklyTest, deleteWeeklyTest,
       getWeeklyTestResults, saveWeeklyTestResult,
-      getUserGamification, setUserGamification,
+      getUserGamification, setUserGamification, getAllGamification,
       getCompletions, completeLesson,
+      getTasks, saveTask, deleteTask,
+      updateSubmission,
       uploadFile,
       loadAll,
       saveError,
