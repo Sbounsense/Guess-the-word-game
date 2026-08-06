@@ -23,13 +23,38 @@ export default function AiTeacher({ lessonTitle, lessonContent }) {
   const recognitionRef = useRef(null)
   const transcriptRef = useRef('')
 
-  const invoke = async (mode, question) => {
+  // Supabase's client throws a generic "Edge Function returned a non-2xx
+  // status code" for every HTTP-level failure — the real reason is JSON in
+  // the response body (error.context), which it never reads for you.
+  const realErrorMessage = async (error) => {
+    try {
+      const body = await error.context.json()
+      if (body?.error) return body.error
+    } catch {
+      // context wasn't readable JSON (network error, non-Response context, etc.)
+    }
+    return error.message || 'AI Teacher request failed'
+  }
+
+  const invokeOnce = async (mode, question) => {
     const { data, error } = await supabase.functions.invoke('ai-teacher', {
       body: { mode, lessonTitle, lessonContent, question },
     })
-    if (error) throw new Error(error.message || 'AI Teacher request failed')
+    if (error) throw new Error(await realErrorMessage(error))
     if (data?.error) throw new Error(data.error)
     return data
+  }
+
+  // A couple of 500s were observed in prod immediately followed by a
+  // successful retry — looked like a transient upstream (Groq/ElevenLabs)
+  // hiccup rather than misconfiguration, so retry once before surfacing it.
+  const invoke = async (mode, question) => {
+    try {
+      return await invokeOnce(mode, question)
+    } catch (e) {
+      await new Promise(r => setTimeout(r, 800))
+      return await invokeOnce(mode, question)
+    }
   }
 
   const fail = (e) => {
