@@ -110,6 +110,9 @@ export default function AiTeacher({ lessonTitle, lessonContent }) {
     recognition.maxAlternatives = 1
 
     let recognitionError = null
+    let ended = false
+    let watchdog = null
+    let abortGrace = null
 
     recognition.onresult = (event) => {
       let text = ''
@@ -122,11 +125,16 @@ export default function AiTeacher({ lessonTitle, lessonContent }) {
         ? "Didn't catch that — click Raise Hand to try again."
         : event.error === 'not-allowed' || event.error === 'service-not-allowed'
         ? 'Microphone access is blocked — allow it in your browser settings, then try again.'
+        : event.error === 'language-not-supported'
+        ? `Voice input isn't available in ${LANGUAGES[language].label} in this browser — try English or Russian, or try again.`
         : 'Could not hear you — click Raise Hand to try again.'
     }
     // onend always fires after onerror, so only fall through to asking the
     // question when recognition actually ended cleanly.
     recognition.onend = () => {
+      ended = true
+      clearTimeout(watchdog)
+      clearTimeout(abortGrace)
       if (recognitionError) {
         fail(new Error(recognitionError))
         return
@@ -135,7 +143,23 @@ export default function AiTeacher({ lessonTitle, lessonContent }) {
     }
 
     recognitionRef.current = recognition
-    recognition.start()
+    try {
+      recognition.start()
+    } catch {
+      fail(new Error('Could not start voice input — try again.'))
+      return
+    }
+
+    // Some browsers silently never fire any event for an unsupported
+    // recognition language instead of erroring, which would otherwise
+    // leave the UI stuck in "listening" forever.
+    watchdog = setTimeout(() => {
+      if (ended) return
+      recognition.abort()
+      abortGrace = setTimeout(() => {
+        if (!ended) fail(new Error(`Voice input isn't responding in ${LANGUAGES[language].label} — try English or Russian, or try again.`))
+      }, 500)
+    }, 12000)
   }
 
   const askQuestion = async () => {
