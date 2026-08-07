@@ -6,14 +6,21 @@ import styles from './AiTeacher.module.css'
 const SpeechRecognitionApi =
   typeof window !== 'undefined' ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null
 
+const LANGUAGES = {
+  en: { label: 'English', recognitionLocale: 'en-US' },
+  ru: { label: 'Русский', recognitionLocale: 'ru-RU' },
+  uz: { label: "O'zbekcha", recognitionLocale: 'uz-UZ' },
+}
+
 function base64ToBlobUrl(base64) {
   const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
-  return URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }))
+  return URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' }))
 }
 
 export default function AiTeacher({ lessonTitle, lessonContent }) {
   // idle | loading-lecture | lecturing | listening | loading-answer | answering | error
   const [state, setState] = useState('idle')
+  const [language, setLanguage] = useState('en')
   const [captionText, setCaptionText] = useState('')
   const [transcript, setTranscript] = useState('')
   const [errorMsg, setErrorMsg] = useState('')
@@ -39,7 +46,7 @@ export default function AiTeacher({ lessonTitle, lessonContent }) {
 
   const invokeOnce = async (mode, question) => {
     const { data, error } = await supabase.functions.invoke('ai-teacher', {
-      body: { mode, lessonTitle, lessonContent, question },
+      body: { mode, lessonTitle, lessonContent, question, language },
     })
     if (error) throw new Error(await realErrorMessage(error))
     if (data?.error) throw new Error(data.error)
@@ -98,7 +105,7 @@ export default function AiTeacher({ lessonTitle, lessonContent }) {
     setState('listening')
 
     const recognition = new SpeechRecognitionApi()
-    recognition.lang = 'en-US'
+    recognition.lang = LANGUAGES[language].recognitionLocale
     recognition.interimResults = true
     recognition.maxAlternatives = 1
 
@@ -221,6 +228,18 @@ export default function AiTeacher({ lessonTitle, lessonContent }) {
           <div className={styles.title}>AI Teacher</div>
           <div className={styles.subtitle}>{subtitle}</div>
         </div>
+        {state === 'idle' && (
+          <select
+            className={styles.languageSelect}
+            value={language}
+            onChange={(e) => setLanguage(e.target.value)}
+            aria-label="Lecture language"
+          >
+            {Object.entries(LANGUAGES).map(([code, info]) => (
+              <option key={code} value={code}>{info.label}</option>
+            ))}
+          </select>
+        )}
       </div>
 
       {(state === 'lecturing' || state === 'answering' || state === 'loading-answer') && (

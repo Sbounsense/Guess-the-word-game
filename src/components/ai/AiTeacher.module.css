@@ -58,9 +58,20 @@
   100% { transform: scale(1.35); opacity: 0; }
 }
 
-.info { min-width: 0; }
+.info { min-width: 0; flex: 1; }
 .title { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; color: var(--ink); }
 .subtitle { font-size: 0.86rem; color: var(--ink-2); margin-top: 2px; line-height: 1.4; }
+
+.languageSelect {
+  flex: none;
+  background: var(--surface-3);
+  color: var(--ink);
+  border: none;
+  border-radius: var(--r);
+  padding: 8px 10px;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
 
 .panel {
   display: flex;
