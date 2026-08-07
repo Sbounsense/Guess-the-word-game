@@ -2,6 +2,8 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const GROQ_API_KEY = Deno.env.get("GROQ_API_KEY");
 const GROQ_MODEL = Deno.env.get("GROQ_MODEL") || "llama-3.3-70b-versatile";
+const GROQ_TTS_MODEL = Deno.env.get("GROQ_TTS_MODEL") || "canopylabs/orpheus-v1-english";
+const GROQ_TTS_VOICE = Deno.env.get("GROQ_TTS_VOICE") || "austin";
 const AZURE_SPEECH_KEY = Deno.env.get("AZURE_SPEECH_KEY");
 const AZURE_SPEECH_REGION = Deno.env.get("AZURE_SPEECH_REGION") || "westeurope";
 
@@ -11,16 +13,14 @@ const CORS_HEADERS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-// Groq's own TTS only covers English, so speech goes through Azure AI
-// Speech instead — it has native neural voices for all three languages
-// this app needs (English, Russian, Uzbek), a generous free tier
-// (500k chars/month vs Groq TTS's ~3.6k tokens/day), and no commercial-
-// use restriction. Groq still generates the lecture/answer text itself,
-// since the LLM is multilingual regardless of which language is asked for.
+// English speech goes through Groq's own Orpheus TTS — better voice
+// quality, and it's the one language Groq covers. Russian and Uzbek
+// have no Groq voice at all, so those go through Azure AI Speech
+// instead, which has native neural voices for both.
 const LANGUAGES = {
-  en: { label: "English", locale: "en-US", voice: "en-US-JennyNeural" },
-  ru: { label: "Russian", locale: "ru-RU", voice: "ru-RU-SvetlanaNeural" },
-  uz: { label: "Uzbek", locale: "uz-UZ", voice: "uz-UZ-MadinaNeural" },
+  en: { label: "English", locale: "en-US", ttsProvider: "groq" as const },
+  ru: { label: "Russian", locale: "ru-RU", ttsProvider: "azure" as const, azureVoice: "ru-RU-SvetlanaNeural" },
+  uz: { label: "Uzbek", locale: "uz-UZ", ttsProvider: "azure" as const, azureVoice: "uz-UZ-MadinaNeural" },
 };
 
 function resolveLanguage(language: unknown) {
@@ -36,7 +36,7 @@ function languageInstruction(lang: keyof typeof LANGUAGES) {
 function lectureSystem(lang: keyof typeof LANGUAGES) {
   return `You are a warm, engaging AI teacher giving a short spoken lecture to a student.${languageInstruction(lang)}
 Explain the given lesson topic clearly, as if speaking aloud in a classroom — conversational, no markdown, no bullet symbols, no headers, just natural spoken sentences.
-Keep it to about 300-450 words (roughly 2-3 minutes spoken). End by inviting the student to raise their hand if they have questions.`;
+Keep it to about ${LANGUAGES[lang].ttsProvider === "groq" ? "160-200 words (roughly 1 minute spoken)" : "300-450 words (roughly 2-3 minutes spoken)"}. End by inviting the student to raise their hand if they have questions.`;
 }
 
 function questionSystem(lang: keyof typeof LANGUAGES) {
@@ -67,6 +67,19 @@ async function callGroq(system: string, userMessage: string, maxTokens: number):
   return data.choices?.[0]?.message?.content ?? "";
 }
 
+// Groq's free tier caps a single Orpheus TTS request at 1200 tokens
+// (~4 tokens/word observed), well below what the LLM's word-count
+// instruction alone reliably guarantees — so hard-cap the text as a
+// safety net, cutting at a sentence boundary where possible. Azure has
+// no equivalent per-request cap, so this only applies to the Groq path.
+const GROQ_TTS_MAX_CHARS = 1100;
+function capForGroqTts(text: string): string {
+  if (text.length <= GROQ_TTS_MAX_CHARS) return text;
+  const cut = text.slice(0, GROQ_TTS_MAX_CHARS);
+  const lastSentenceEnd = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+  return lastSentenceEnd > GROQ_TTS_MAX_CHARS * 0.5 ? cut.slice(0, lastSentenceEnd + 1) : cut;
+}
+
 function escapeXml(text: string): string {
   return text
     .replace(/&/g, "&amp;")
@@ -85,8 +98,28 @@ function base64Encode(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
-async function callAzureTts(text: string, lang: keyof typeof LANGUAGES): Promise<string> {
-  const { locale, voice } = LANGUAGES[lang];
+async function callGroqTts(text: string): Promise<string> {
+  const res = await fetch("https://api.groq.com/openai/v1/audio/speech", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "Authorization": `Bearer ${GROQ_API_KEY}`,
+    },
+    body: JSON.stringify({
+      model: GROQ_TTS_MODEL,
+      voice: GROQ_TTS_VOICE,
+      input: text,
+      response_format: "wav",
+    }),
+  });
+  if (!res.ok) {
+    throw new Error(`Groq TTS API error ${res.status}: ${await res.text()}`);
+  }
+  const buf = await res.arrayBuffer();
+  return base64Encode(new Uint8Array(buf));
+}
+
+async function callAzureTts(text: string, voice: string, locale: string): Promise<string> {
   const ssml = `<speak version='1.0' xml:lang='${locale}'><voice xml:lang='${locale}' name='${voice}'>${escapeXml(text)}</voice></speak>`;
   const res = await fetch(`https://${AZURE_SPEECH_REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, {
     method: "POST",
@@ -105,14 +138,29 @@ async function callAzureTts(text: string, lang: keyof typeof LANGUAGES): Promise
   return base64Encode(new Uint8Array(buf));
 }
 
+// Returns the audio, which container format it's encoded in (Groq
+// returns wav, Azure returns mp3 per the header set above — the
+// frontend needs the right Blob MIME type for whichever was used), and
+// the text actually spoken (may be shorter than the input if the Groq
+// safety cap trimmed it), so the caption shown never says more than
+// what's audible.
+async function synthesizeSpeech(text: string, lang: keyof typeof LANGUAGES): Promise<{ audioBase64: string; format: "wav" | "mp3"; spokenText: string }> {
+  const info = LANGUAGES[lang];
+  if (info.ttsProvider === "groq") {
+    const spokenText = capForGroqTts(text);
+    return { audioBase64: await callGroqTts(spokenText), format: "wav", spokenText };
+  }
+  return { audioBase64: await callAzureTts(text, info.azureVoice, info.locale), format: "mp3", spokenText: text };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: CORS_HEADERS });
   }
 
-  if (!GROQ_API_KEY || !AZURE_SPEECH_KEY) {
+  if (!GROQ_API_KEY) {
     return new Response(
-      JSON.stringify({ error: "AI Teacher is not configured yet — missing GROQ_API_KEY or AZURE_SPEECH_KEY." }),
+      JSON.stringify({ error: "AI Teacher is not configured yet — missing GROQ_API_KEY." }),
       { status: 503, headers: { ...CORS_HEADERS, "content-type": "application/json" } },
     );
   }
@@ -120,6 +168,13 @@ Deno.serve(async (req: Request) => {
   try {
     const { mode, lessonTitle, lessonContent, question, language } = await req.json();
     const lang = resolveLanguage(language);
+
+    if (LANGUAGES[lang].ttsProvider === "azure" && !AZURE_SPEECH_KEY) {
+      return new Response(
+        JSON.stringify({ error: `AI Teacher is not configured yet — missing AZURE_SPEECH_KEY (required for ${LANGUAGES[lang].label}).` }),
+        { status: 503, headers: { ...CORS_HEADERS, "content-type": "application/json" } },
+      );
+    }
 
     let text: string;
     if (mode === "lecture") {
@@ -137,9 +192,9 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    const audioBase64 = await callAzureTts(text, lang);
+    const { audioBase64, format, spokenText } = await synthesizeSpeech(text, lang);
 
-    return new Response(JSON.stringify({ text, audioBase64 }), {
+    return new Response(JSON.stringify({ text: spokenText, audioBase64, audioFormat: format }), {
       headers: { ...CORS_HEADERS, "content-type": "application/json" },
     });
   } catch (err) {

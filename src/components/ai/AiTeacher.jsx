@@ -12,9 +12,11 @@ const LANGUAGES = {
   uz: { label: "O'zbekcha", recognitionLocale: 'uz-UZ' },
 }
 
-function base64ToBlobUrl(base64) {
+// English lectures come from Groq TTS (wav); Russian/Uzbek come from
+// Azure TTS (mp3) — the backend tells us which via audioFormat.
+function base64ToBlobUrl(base64, format) {
   const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
-  return URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' }))
+  return URL.createObjectURL(new Blob([bytes], { type: format === 'wav' ? 'audio/wav' : 'audio/mpeg' }))
 }
 
 // A silent, near-zero-length WAV. Safari revokes an element's "user
@@ -90,7 +92,7 @@ export default function AiTeacher({ lessonTitle, lessonContent }) {
     try {
       const data = await invoke('lecture')
       setCaptionText(data.text)
-      const url = base64ToBlobUrl(data.audioBase64)
+      const url = base64ToBlobUrl(data.audioBase64, data.audioFormat)
       lectureUrlRef.current = url
       const audio = audioRef.current
       audio.src = url
@@ -187,7 +189,7 @@ export default function AiTeacher({ lessonTitle, lessonContent }) {
     try {
       const data = await invoke('question', q)
       setCaptionText(data.text)
-      const url = base64ToBlobUrl(data.audioBase64)
+      const url = base64ToBlobUrl(data.audioBase64, data.audioFormat)
       const audio = audioRef.current
       audio.src = url
       audio.onended = () => {
