@@ -17,6 +17,20 @@ function base64ToBlobUrl(base64) {
   return URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' }))
 }
 
+// A silent, near-zero-length WAV. Safari revokes an element's "user
+// gesture" permission to play by the time the lecture fetch resolves,
+// so we play this synchronously inside the click handler to unlock the
+// element up front — after that, later programmatic play() calls on
+// the same element (post-fetch, post-await) are allowed for the rest
+// of the session.
+const SILENT_AUDIO_SRC = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAAAAAA=='
+
+function unlockAudioPlayback(audio) {
+  if (!audio) return
+  audio.src = SILENT_AUDIO_SRC
+  audio.play().catch(() => {})
+}
+
 export default function AiTeacher({ lessonTitle, lessonContent }) {
   // idle | loading-lecture | lecturing | listening | loading-answer | answering | error
   const [state, setState] = useState('idle')
@@ -224,8 +238,12 @@ export default function AiTeacher({ lessonTitle, lessonContent }) {
   const isBusy = state === 'loading-lecture' || state === 'loading-answer'
 
   const onCircleClick = () => {
-    if (state === 'idle') startLecture()
-    else if (state === 'lecturing' || state === 'answering') stop()
+    if (state === 'idle') {
+      unlockAudioPlayback(audioRef.current)
+      startLecture()
+    } else if (state === 'lecturing' || state === 'answering') {
+      stop()
+    }
   }
 
   return (
