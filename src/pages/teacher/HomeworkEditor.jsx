@@ -8,6 +8,21 @@ import Card from '../../components/ui/Card.jsx'
 import Icon from '../../components/icons/Icon.jsx'
 import styles from './HomeworkEditor.module.css'
 
+// One multiple-choice question per line, pipe-delimited:
+//   Question text|Option A|Option B|Option C|Option D|<correct index 0-3>
+function parseQuizFile(text) {
+  const questions = []
+  const badLines = []
+  text.split('\n').map(l => l.trim()).filter(Boolean).forEach((line, i) => {
+    const parts = line.split('|').map(p => p.trim())
+    const [qtext, o1, o2, o3, o4, correct] = parts
+    const ci = Number(correct)
+    if (!qtext || !o1 || !o2 || !o3 || !o4 || Number.isNaN(ci) || ci < 0 || ci > 3) { badLines.push(i + 1); return }
+    questions.push({ id: genId('q'), text: qtext, options: [o1, o2, o3, o4], correct: ci })
+  })
+  return { questions, badLines }
+}
+
 const TASK_TYPES = [
   { value: 'text',      label: 'Written Answer',   icon: 'pencil',  desc: 'Student types a written response' },
   { value: 'photo',     label: 'Photo Submission',  icon: '📸',  desc: 'Student uploads a photo' },
@@ -37,6 +52,7 @@ export default function HomeworkEditor() {
   const [questions, setQuestions]     = useState(existing?.questions || [])
   const [uploading, setUploading]     = useState(false)
   const [formError, setFormError]     = useState('')
+  const [importError, setImportError] = useState('')
 
   const modules  = getModules()
   const decks    = getDecks()
@@ -55,6 +71,25 @@ export default function HomeworkEditor() {
   const updateOption = (qIdx, oIdx, val) =>
     setQuestions(prev => prev.map((q, i) => i === qIdx ? { ...q, options: q.options.map((o, j) => j === oIdx ? val : o) } : q))
   const removeQuestion = (idx) => setQuestions(prev => prev.filter((_, i) => i !== idx))
+
+  const handleQuizImport = (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = (ev) => {
+      const { questions: parsed, badLines } = parseQuizFile(ev.target.result)
+      if (parsed.length > 0) setQuestions(prev => [...prev, ...parsed])
+      setImportError(
+        parsed.length === 0
+          ? 'No valid questions found. Format: question|opt A|opt B|opt C|opt D|correctIndex (0-3) — one per line.'
+          : badLines.length > 0
+            ? `Imported ${parsed.length} question${parsed.length !== 1 ? 's' : ''}. Skipped invalid line${badLines.length !== 1 ? 's' : ''}: ${badLines.join(', ')}.`
+            : ''
+      )
+      e.target.value = ''
+    }
+    reader.readAsText(file)
+  }
 
   const handleSave = async (e) => {
     e.preventDefault()
@@ -171,6 +206,14 @@ export default function HomeworkEditor() {
               <h3 className={styles.sectionTitle} style={{ margin: 0 }}>Quiz Questions</h3>
               <Button type="button" variant="secondary" size="sm" onClick={addQuestion}>+ Add Question</Button>
             </div>
+            <div className={styles.importRow}>
+              <label className={styles.importBtn} htmlFor="hwQuizImport">
+                📤 Import Questions
+                <input id="hwQuizImport" type="file" accept=".txt,.csv,text/plain,text/csv" style={{ display: 'none' }} onChange={handleQuizImport} />
+              </label>
+              <span className={styles.importHint}>One per line: question|opt A|opt B|opt C|opt D|correctIndex</span>
+            </div>
+            {importError && <p className={styles.importError}>{importError}</p>}
             {questions.length === 0 && (
               <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>No questions yet. Add at least one.</p>
             )}

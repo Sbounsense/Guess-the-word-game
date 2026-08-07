@@ -57,3 +57,32 @@
   font-weight: 700;
   color: var(--primary-dim);
 }
+
+.clickableRow { cursor: pointer; }
+
+.searchInput {
+  width: 100%;
+  max-width: 340px;
+  background: var(--surface-low);
+  border: 1px solid var(--outline-var);
+  border-radius: var(--radius-sm);
+  color: var(--on-surface);
+  padding: 9px 14px;
+  font-size: 0.88rem;
+  font-family: var(--font-body);
+}
+.searchInput:focus { outline: none; border-color: var(--primary-dim); }
+
+.exportBtn {
+  background: var(--surface-low);
+  border: 1px solid var(--outline-var);
+  border-radius: 8px;
+  color: var(--on-surface);
+  padding: 6px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: background 0.15s, border-color 0.15s;
+}
+.exportBtn:hover { background: rgba(160,120,255,0.15); border-color: var(--primary-dim); }

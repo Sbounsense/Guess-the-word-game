@@ -25,6 +25,7 @@ import LessonEditor from './pages/teacher/LessonEditor.jsx'
 import HomeworkEditor from './pages/teacher/HomeworkEditor.jsx'
 import HomeworkGrading from './pages/teacher/HomeworkGrading.jsx'
 import ClassProgress from './pages/teacher/ClassProgress.jsx'
+import StudentDetail from './pages/teacher/StudentDetail.jsx'
 import CardAnalytics from './pages/teacher/CardAnalytics.jsx'
 import WeeklyTestEditor from './pages/teacher/WeeklyTestEditor.jsx'
 import WeeklyTestResults from './pages/teacher/WeeklyTestResults.jsx'
@@ -99,6 +100,7 @@ function AppRoutes() {
         <Route path="/teacher/homework/:homeworkId/edit" element={<ProtectedRoute roles={['teacher']}><HomeworkEditor /></ProtectedRoute>} />
         <Route path="/teacher/homework/:homeworkId/grade" element={<ProtectedRoute roles={['teacher']}><HomeworkGrading /></ProtectedRoute>} />
         <Route path="/teacher/progress" element={<ProtectedRoute roles={['teacher']}><ClassProgress /></ProtectedRoute>} />
+        <Route path="/teacher/students/:studentId" element={<ProtectedRoute roles={['teacher']}><StudentDetail /></ProtectedRoute>} />
         <Route path="/teacher/analytics" element={<ProtectedRoute roles={['teacher']}><CardAnalytics /></ProtectedRoute>} />
         <Route path="/teacher/tests/new" element={<ProtectedRoute roles={['teacher']}><WeeklyTestEditor /></ProtectedRoute>} />
         <Route path="/teacher/tests/:testId/edit" element={<ProtectedRoute roles={['teacher']}><WeeklyTestEditor /></ProtectedRoute>} />

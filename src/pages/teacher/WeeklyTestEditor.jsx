@@ -20,6 +20,37 @@ function blankQuestion(type) {
   return { id: genId('q'), type: 'true_false', text: '', correct: true }
 }
 
+// One question per line, pipe-delimited:
+//   mc|Question text|Option A|Option B|Option C|Option D|<correct index 0-3>
+//   gap|Question text with ___ for the blank|<answer>
+//   tf|Question text|true (or false)
+function parseQuestionsFile(text) {
+  const questions = []
+  const badLines = []
+  text.split('\n').map(l => l.trim()).filter(Boolean).forEach((line, i) => {
+    const parts = line.split('|').map(p => p.trim())
+    const rawType = (parts[0] || '').toLowerCase()
+    if (rawType === 'mc' || rawType === 'multiple_choice') {
+      const [, qtext, o1, o2, o3, o4, correct] = parts
+      const ci = Number(correct)
+      if (!qtext || !o1 || !o2 || !o3 || !o4 || Number.isNaN(ci) || ci < 0 || ci > 3) { badLines.push(i + 1); return }
+      questions.push({ id: genId('q'), type: 'multiple_choice', text: qtext, options: [o1, o2, o3, o4], correct: ci })
+    } else if (rawType === 'gap' || rawType === 'gap_fill') {
+      const [, qtext, answer] = parts
+      if (!qtext || !answer) { badLines.push(i + 1); return }
+      questions.push({ id: genId('q'), type: 'gap_fill', text: qtext, answer })
+    } else if (rawType === 'tf' || rawType === 'true_false') {
+      const [, qtext, correct] = parts
+      const cv = (correct || '').toLowerCase()
+      if (!qtext || (cv !== 'true' && cv !== 'false')) { badLines.push(i + 1); return }
+      questions.push({ id: genId('q'), type: 'true_false', text: qtext, correct: cv === 'true' })
+    } else {
+      badLines.push(i + 1)
+    }
+  })
+  return { questions, badLines }
+}
+
 export default function WeeklyTestEditor() {
   const { currentUser } = useAuth()
   const { saveWeeklyTest, getWeeklyTests, getUsers, getGroups } = useData()
@@ -38,6 +69,7 @@ export default function WeeklyTestEditor() {
   const [addType, setAddType]     = useState('multiple_choice')
   const [formError, setFormError] = useState('')
   const [saving, setSaving]       = useState(false)
+  const [importError, setImportError] = useState('')
 
   const students = getUsers().filter(u => u.role === 'student' && u.active !== false)
   const groups   = getGroups()
@@ -48,6 +80,25 @@ export default function WeeklyTestEditor() {
   const removeQ       = idx => setQuestions(prev => prev.filter((_, i) => i !== idx))
   const updateQ       = (idx, field, val) => setQuestions(prev => prev.map((q, i) => i === idx ? { ...q, [field]: val } : q))
   const updateOpt     = (qi, oi, val) => setQuestions(prev => prev.map((q, i) => i === qi ? { ...q, options: q.options.map((o, j) => j === oi ? val : o) } : q))
+
+  const handleImport = (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = (ev) => {
+      const { questions: parsed, badLines } = parseQuestionsFile(ev.target.result)
+      if (parsed.length > 0) setQuestions(prev => [...prev, ...parsed])
+      setImportError(
+        parsed.length === 0
+          ? 'No valid questions found. Format: mc|question|opt A|opt B|opt C|opt D|correctIndex (0-3), gap|question|answer, or tf|question|true/false — one per line.'
+          : badLines.length > 0
+            ? `Imported ${parsed.length} question${parsed.length !== 1 ? 's' : ''}. Skipped invalid line${badLines.length !== 1 ? 's' : ''}: ${badLines.join(', ')}.`
+            : ''
+      )
+      e.target.value = ''
+    }
+    reader.readAsText(file)
+  }
 
   const handleSave = async (e) => {
     e.preventDefault()
@@ -115,6 +166,15 @@ export default function WeeklyTestEditor() {
               <Button type="button" variant="secondary" size="sm" onClick={addQuestion}>+ Add</Button>
             </div>
           </div>
+
+          <div className={styles.importRow}>
+            <label className={styles.importBtn} htmlFor="qImport">
+              📤 Import Questions
+              <input id="qImport" type="file" accept=".txt,.csv,text/plain,text/csv" style={{ display: 'none' }} onChange={handleImport} />
+            </label>
+            <span className={styles.importHint}>One per line: mc|question|opt A|opt B|opt C|opt D|correctIndex · gap|question|answer · tf|question|true/false</span>
+          </div>
+          {importError && <p className={styles.importError}>{importError}</p>}
 
           {questions.length === 0 && (
             <div className={styles.emptyQ}>

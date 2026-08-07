@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useData } from '../../context/DataContext.jsx'
 import { useLanguage } from '../../context/LanguageContext.jsx'
+import { genId } from '../../utils/id.js'
 import Card from '../../components/ui/Card.jsx'
 import Button from '../../components/ui/Button.jsx'
 import Icon from '../../components/icons/Icon.jsx'
@@ -12,19 +14,71 @@ export default function TeacherDashboard() {
   const { getModules, getDecks, getHomework, getLessons, getSubmissions, getGroups,
           resolveAssignedStudents, getWeeklyTests, getWeeklyTestResults, deleteWeeklyTest,
           getMonthlyTests, getMonthlyTestResults, deleteMonthlyTest,
-          getUsers, getTestBlocks, unblockTest } = useData()
+          getUsers, getTestBlocks, unblockTest,
+          saveDeck, saveModule, saveLesson, saveHomework, saveWeeklyTest, saveMonthlyTest } = useData()
   const { t } = useLanguage()
   const navigate = useNavigate()
 
-  const myModules  = getModules().filter(m => m.createdBy === currentUser.id)
-  const myDecks    = getDecks().filter(d => d.createdBy === currentUser.id)
-  const myHomework = getHomework().filter(h => h.createdBy === currentUser.id)
-  const myTests          = getWeeklyTests().filter(t => t.created_by === currentUser.id)
+  const [search, setSearch] = useState('')
+  const [showClosed, setShowClosed] = useState(false)
+  const q = search.trim().toLowerCase()
+  const matches = (title) => !q || (title || '').toLowerCase().includes(q)
+
+  const myModules  = getModules().filter(m => m.createdBy === currentUser.id && matches(m.title))
+  const myDecks    = getDecks().filter(d => d.createdBy === currentUser.id && matches(d.title))
+  const today = new Date().toISOString().slice(0, 10)
+  const myHomework = getHomework()
+    .filter(h => h.createdBy === currentUser.id && matches(h.title))
+    .filter(h => showClosed || !h.dueDate || h.dueDate >= today)
+  const myTests          = getWeeklyTests()
+    .filter(t => t.created_by === currentUser.id && matches(t.title))
+    .filter(t => showClosed || t.status === 'open')
   const allTestResults   = getWeeklyTestResults()
-  const myMonthlyTests   = getMonthlyTests().filter(t => t.created_by === currentUser.id)
+  const myMonthlyTests   = getMonthlyTests()
+    .filter(t => t.created_by === currentUser.id && matches(t.title))
+    .filter(t => showClosed || t.status === 'open')
   const allMonthlyResults = getMonthlyTestResults()
   const allSubs    = getSubmissions()
   const groups     = getGroups()
+
+  const withCopySuffix = (title) => `${title || 'Untitled'} (copy)`
+
+  const duplicateDeck = async (deck) => {
+    const id = genId('deck')
+    await saveDeck({ ...deck, id, createdAt: undefined, title: withCopySuffix(deck.title), createdBy: currentUser.id })
+    navigate(`/teacher/decks/${id}/edit`)
+  }
+
+  const duplicateModule = async (mod) => {
+    const id = genId('mod')
+    const modLessons = getLessons().filter(l => (mod.lessonIds || []).includes(l.id)).sort((a, b) => a.order - b.order)
+    const newLessonIds = []
+    for (const l of modLessons) {
+      const lid = genId('les')
+      await saveLesson({ ...l, id: lid, moduleId: id, order: l.order })
+      newLessonIds.push(lid)
+    }
+    await saveModule({ ...mod, id, createdAt: undefined, title: withCopySuffix(mod.title), createdBy: currentUser.id, lessonIds: newLessonIds, assignedTo: [], group_ids: [] })
+    navigate(`/teacher/modules/${id}`)
+  }
+
+  const duplicateHomework = async (hw) => {
+    const id = genId('hw')
+    await saveHomework({ ...hw, id, createdAt: undefined, title: withCopySuffix(hw.title), createdBy: currentUser.id, assignedTo: [], group_ids: [] })
+    navigate(`/teacher/homework/${id}/edit`)
+  }
+
+  const duplicateWeeklyTest = async (test) => {
+    const id = genId('wt')
+    await saveWeeklyTest({ ...test, id, created_at: undefined, title: withCopySuffix(test.title), created_by: currentUser.id, assigned_to: [], group_ids: [], status: 'closed' })
+    navigate(`/teacher/tests/${id}/edit`)
+  }
+
+  const duplicateMonthlyTest = async (test) => {
+    const id = genId('mt')
+    await saveMonthlyTest({ ...test, id, created_at: undefined, title: withCopySuffix(test.title), created_by: currentUser.id, assigned_to: [], group_ids: [], status: 'closed' })
+    navigate(`/teacher/monthly/${id}/edit`)
+  }
 
   const pendingGrading = myHomework.reduce((count, hw) => {
     const subs = allSubs.filter(s => s.homeworkId === hw.id && (s.grade === null || s.grade === undefined))
@@ -47,6 +101,20 @@ export default function TeacherDashboard() {
       <div className="flex-between" style={{ marginBottom: 24 }}>
         <h1 className="page-title" style={{ marginBottom: 0 }}>{t('teacher.dashboard')}</h1>
         <Button variant="secondary" size="sm" onClick={() => navigate('/teacher/progress')}>{t('teacher.classProgress')}</Button>
+      </div>
+
+      <div className={styles.toolbar}>
+        <input
+          className={styles.searchInput}
+          type="text"
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          placeholder="Search your modules, decks, tests, homework…"
+        />
+        <label className={styles.showClosedChk}>
+          <input type="checkbox" checked={showClosed} onChange={e => setShowClosed(e.target.checked)} />
+          Show closed tests &amp; past homework
+        </label>
       </div>
 
       <div className={styles.layout}>
@@ -105,7 +173,10 @@ export default function TeacherDashboard() {
                   return (
                     <Card key={m.id} onClick={() => navigate(`/teacher/modules/${m.id}`)} className={styles.itemCard}>
                       <div className={styles.itemTitle}>{m.title}</div>
-                      <div className={styles.itemMeta}>{t('teacher.lessonStudents', { l: lessons.length, s: m.assignedTo?.length || 0 })}</div>
+                      <div className={styles.itemMeta}>
+                        {t('teacher.lessonStudents', { l: lessons.length, s: m.assignedTo?.length || 0 })}
+                        <button type="button" className={styles.dupLink} onClick={(e) => { e.stopPropagation(); duplicateModule(m) }}>Duplicate</button>
+                      </div>
                     </Card>
                   )
                 })}
@@ -126,7 +197,10 @@ export default function TeacherDashboard() {
                 {myDecks.map(d => (
                   <Card key={d.id} onClick={() => navigate(`/teacher/decks/${d.id}/edit`)} className={styles.itemCard}>
                     <div className={styles.itemTitle}>{d.title}</div>
-                    <div className={styles.itemMeta}>{t('teacher.cardsCount', { n: (d.cards || []).length })}</div>
+                    <div className={styles.itemMeta}>
+                      {t('teacher.cardsCount', { n: (d.cards || []).length })}
+                      <button type="button" className={styles.dupLink} onClick={(e) => { e.stopPropagation(); duplicateDeck(d) }}>Duplicate</button>
+                    </div>
                   </Card>
                 ))}
               </div>
@@ -172,6 +246,7 @@ export default function TeacherDashboard() {
                           )}
                           <button className={styles.resultsBtn} onClick={() => navigate(`/teacher/tests/${test.id}/results`)}>{t('teacher.resultsBtn')}</button>
                           <button className={styles.editHwBtn} onClick={() => navigate(`/teacher/tests/${test.id}/edit`)}>{t('teacher.edit')}</button>
+                          <button className={styles.editHwBtn} onClick={() => duplicateWeeklyTest(test)}>Duplicate</button>
                           <button className={styles.gradeBtn} onClick={async () => { if (window.confirm(t('teacher.deleteTestConfirm'))) await deleteWeeklyTest(test.id) }}>{t('teacher.delete')}</button>
                         </div>
                       </div>
@@ -223,6 +298,7 @@ export default function TeacherDashboard() {
                           )}
                           <button className={styles.resultsBtn} onClick={() => navigate(`/teacher/monthly/${test.id}/results`)}>Results</button>
                           <button className={styles.editHwBtn} onClick={() => navigate(`/teacher/monthly/${test.id}/edit`)}>Edit</button>
+                          <button className={styles.editHwBtn} onClick={() => duplicateMonthlyTest(test)}>Duplicate</button>
                           <button className={styles.gradeBtn} onClick={async () => { if (window.confirm('Delete this monthly test?')) await deleteMonthlyTest(test.id) }}>Delete</button>
                         </div>
                       </div>
@@ -267,6 +343,9 @@ export default function TeacherDashboard() {
                           </button>
                           <button className={styles.editHwBtn} onClick={() => navigate(`/teacher/homework/${h.id}/edit`)}>
                             {t('teacher.edit')}
+                          </button>
+                          <button className={styles.editHwBtn} onClick={() => duplicateHomework(h)}>
+                            Duplicate
                           </button>
                         </div>
                       </div>

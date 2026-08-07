@@ -116,6 +116,22 @@
 
 .lessonActions { display: flex; gap: 6px; }
 
+.reorderCol { display: flex; flex-direction: column; gap: 2px; flex-shrink: 0; }
+
+.reorderBtn {
+  background: transparent;
+  border: none;
+  color: var(--outline);
+  cursor: pointer;
+  font-size: 0.6rem;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 3px;
+  transition: color 0.15s;
+}
+.reorderBtn:hover:not(:disabled) { color: var(--primary); }
+.reorderBtn:disabled { opacity: 0.25; cursor: default; }
+
 .editBtn {
   background: transparent;
   border: 1px solid var(--outline-var);

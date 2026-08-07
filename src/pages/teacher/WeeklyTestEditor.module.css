@@ -1,3 +1,43 @@
+.importRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.importBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: var(--surface-high);
+  border: 1px solid var(--outline-var);
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--on-surface-2);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.importBtn:hover {
+  border-color: var(--primary-dim);
+  color: var(--primary);
+  background: rgba(160,120,255,0.08);
+}
+
+.importHint {
+  font-size: 0.78rem;
+  color: var(--outline);
+}
+
+.importError {
+  color: var(--error);
+  font-size: 0.82rem;
+  margin-bottom: 8px;
+}
+
 .back {
   background: none;
   border: none;

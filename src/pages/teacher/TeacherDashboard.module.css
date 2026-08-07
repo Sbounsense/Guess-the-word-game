@@ -86,7 +86,51 @@
   color: var(--on-surface);
 }
 
-.itemMeta { font-size: 0.82rem; color: var(--outline); }
+.itemMeta { font-size: 0.82rem; color: var(--outline); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.dupLink {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--primary-dim, #a078ff);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font-body);
+}
+.dupLink:hover { color: var(--primary); text-decoration: underline; }
+
+/* ── Search / filter toolbar ── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 220px;
+  background: var(--surface-low);
+  border: 1px solid var(--outline-var);
+  border-radius: var(--radius-sm);
+  color: var(--on-surface);
+  padding: 9px 14px;
+  font-size: 0.88rem;
+  font-family: var(--font-body);
+}
+.searchInput:focus { outline: none; border-color: var(--primary-dim); }
+
+.showClosedChk {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.82rem;
+  color: var(--outline);
+  cursor: pointer;
+  white-space: nowrap;
+}
 
 /* Grading alert */
 .gradingAlert {
@@ -182,7 +226,7 @@
   border-radius: 20px;
 }
 
-.hwActions { display: flex; gap: 6px; }
+.hwActions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 
 .gradeBtn, .editHwBtn, .resultsBtn, .liveBtn {
   background: var(--surface-low);

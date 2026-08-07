@@ -30,6 +30,17 @@ function scoreColor(pct) {
   return '#ff6b6b'
 }
 
+function downloadCSV(filename, rows) {
+  const csv = rows.map(r => r.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n')
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
 export default function MonthlyTestResults() {
   const { testId } = useParams()
   const navigate = useNavigate()
@@ -88,10 +99,27 @@ export default function MonthlyTestResults() {
     return m > 0 ? `${m}m ${sec}s` : `${sec}s`
   }
 
+  const handleExport = () => {
+    const qCols = sections.flatMap(section => (section.questions || []).map((_, qi) => `${section.title || 'Section'} Q${qi + 1}`))
+    const header = ['Student', 'Score %', 'Time', ...sections.map(s => `${s.title || 'Section'} %`), ...qCols]
+    const rows = sortedResults.map(res => {
+      const student = users.find(u => u.id === res.student_id)
+      const sectionPcts = sections.map(s => res.section_scores?.[s.id]?.score ?? '')
+      const answers = sections.flatMap(section => (section.questions || []).map((q, qi) => answerDisplay(q, res.answers?.[section.id]?.[qi])))
+      return [student?.name || 'Unknown', res.score ?? 0, fmtTime(res.time_taken), ...sectionPcts, ...answers]
+    })
+    downloadCSV(`${test.title.replace(/[^a-z0-9]+/gi, '-')}-results.csv`, [header, ...rows])
+  }
+
   return (
     <div className="page" style={{ maxWidth: 960 }}>
       <button className={styles.back} onClick={() => navigate('/teacher')}>← Dashboard</button>
-      <h1 className="page-title">{test.title}</h1>
+      <div className="flex-between" style={{ flexWrap: 'wrap', gap: 12 }}>
+        <h1 className="page-title">{test.title}</h1>
+        {allResults.length > 0 && (
+          <button type="button" className={styles.back} style={{ border: '1px solid var(--outline-var)', borderRadius: 8, padding: '6px 14px' }} onClick={handleExport}>Export CSV</button>
+        )}
+      </div>
 
       <div className={styles.summary}>
         <div className={styles.summaryCard}>

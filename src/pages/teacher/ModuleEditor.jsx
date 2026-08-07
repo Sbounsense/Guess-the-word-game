@@ -65,6 +65,18 @@ export default function ModuleEditor() {
     if (window.confirm('Delete this lesson?')) await deleteLesson(id)
   }
 
+  const handleDuplicateLesson = async (l) => {
+    await saveLesson({ ...l, id: genId('les'), moduleId: existing.id, order: lessons.length + 1 })
+  }
+
+  const moveLesson = async (index, dir) => {
+    const other = index + dir
+    if (other < 0 || other >= lessons.length) return
+    const a = lessons[index], b = lessons[other]
+    await saveLesson({ ...a, order: b.order })
+    await saveLesson({ ...b, order: a.order })
+  }
+
   const handleDelete = async () => {
     if (!existing) return
     if (window.confirm('Delete this module?')) {
@@ -147,9 +159,14 @@ export default function ModuleEditor() {
             {lessons.map((l, i) => (
               <Card key={l.id} className={styles.lessonRow}>
                 <span className={styles.lessonNum}>{i + 1}</span>
+                <div className={styles.reorderCol}>
+                  <button type="button" className={styles.reorderBtn} disabled={i === 0} onClick={() => moveLesson(i, -1)} aria-label="Move up">▲</button>
+                  <button type="button" className={styles.reorderBtn} disabled={i === lessons.length - 1} onClick={() => moveLesson(i, 1)} aria-label="Move down">▼</button>
+                </div>
                 <span className={styles.lessonTitle}>{l.title}</span>
                 <div className={styles.lessonActions}>
                   <button className={styles.editBtn} onClick={() => navigate(`/teacher/lessons/${l.id}/edit`)}>Edit</button>
+                  <button className={styles.editBtn} onClick={() => handleDuplicateLesson(l)}>Duplicate</button>
                   <button className={styles.delBtn} onClick={() => handleDeleteLesson(l.id)}>✕</button>
                 </div>
               </Card>

@@ -24,6 +24,17 @@ function answerDisplay(q, answer) {
   return String(answer)
 }
 
+function downloadCSV(filename, rows) {
+  const csv = rows.map(r => r.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n')
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
 export default function WeeklyTestResults() {
   const { testId } = useParams()
   const navigate = useNavigate()
@@ -84,10 +95,28 @@ export default function WeeklyTestResults() {
     return m > 0 ? `${m}m ${sec}s` : `${sec}s`
   }
 
+  const handleExport = () => {
+    const header = ['Student', 'Score %', 'Correct', 'Total', 'Time', ...questions.map((_, qi) => `Q${qi + 1}`)]
+    const rows = sortedResults.map(res => {
+      const student = users.find(u => u.id === res.student_id)
+      const correct = questions.reduce((s, q, qi) => isCorrect(q, res.answers?.[qi]) ? s + 1 : s, 0)
+      return [
+        student?.name || 'Unknown', res.score ?? 0, correct, questions.length, fmtTime(res.time_taken),
+        ...questions.map((q, qi) => answerDisplay(q, res.answers?.[qi])),
+      ]
+    })
+    downloadCSV(`${test.title.replace(/[^a-z0-9]+/gi, '-')}-results.csv`, [header, ...rows])
+  }
+
   return (
     <div className="page">
       <button className={styles.back} onClick={() => navigate('/teacher')}>← Dashboard</button>
-      <h1 className="page-title">{test.title}</h1>
+      <div className="flex-between" style={{ flexWrap: 'wrap', gap: 12 }}>
+        <h1 className="page-title">{test.title}</h1>
+        {totalStudents > 0 && (
+          <button type="button" className={styles.back} style={{ border: '1px solid var(--outline-var)', borderRadius: 8, padding: '6px 14px' }} onClick={handleExport}>Export CSV</button>
+        )}
+      </div>
 
       {/* ── Summary ── */}
       <div className={styles.summary}>
