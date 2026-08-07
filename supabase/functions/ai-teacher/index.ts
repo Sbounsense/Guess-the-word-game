@@ -2,6 +2,8 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const GROQ_API_KEY = Deno.env.get("GROQ_API_KEY");
 const GROQ_MODEL = Deno.env.get("GROQ_MODEL") || "llama-3.3-70b-versatile";
+const GROQ_TTS_MODEL = Deno.env.get("GROQ_TTS_MODEL") || "canopylabs/orpheus-v1-english";
+const GROQ_TTS_VOICE = Deno.env.get("GROQ_TTS_VOICE") || "austin";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -10,12 +12,10 @@ const CORS_HEADERS = {
 };
 
 const LECTURE_SYSTEM = `You are a warm, engaging AI teacher giving a short spoken lecture to a student.
-Respond entirely in Russian.
 Explain the given lesson topic clearly, as if speaking aloud in a classroom — conversational, no markdown, no bullet symbols, no headers, just natural spoken sentences.
-Keep it to about 300-450 words (roughly 2-3 minutes spoken). End by inviting the student to raise their hand if they have questions.`;
+Keep it to about 160-200 words (roughly 1 minute spoken). End by inviting the student to raise their hand if they have questions.`;
 
 const QUESTION_SYSTEM = `You are a warm, engaging AI teacher who just gave a lecture on the topic below. A student has raised their hand and asked a question mid-lecture.
-Respond entirely in Russian.
 Answer their question clearly and conversationally, as if speaking aloud — no markdown, no bullet symbols. Keep it concise (under 150 words), then briefly transition back to the lecture topic.`;
 
 async function callGroq(system: string, userMessage: string, maxTokens: number): Promise<string> {
@@ -41,6 +41,48 @@ async function callGroq(system: string, userMessage: string, maxTokens: number):
   return data.choices?.[0]?.message?.content ?? "";
 }
 
+// Orpheus on Groq's free tier caps a single TTS request at 1200 tokens
+// (~4 tokens/word observed), well below what the LLM's word-count
+// instruction alone reliably guarantees — so hard-cap the text as a
+// safety net, cutting at a sentence boundary where possible.
+const TTS_MAX_CHARS = 1100;
+function capForTts(text: string): string {
+  if (text.length <= TTS_MAX_CHARS) return text;
+  const cut = text.slice(0, TTS_MAX_CHARS);
+  const lastSentenceEnd = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+  return lastSentenceEnd > TTS_MAX_CHARS * 0.5 ? cut.slice(0, lastSentenceEnd + 1) : cut;
+}
+
+function base64Encode(bytes: Uint8Array): string {
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+async function callGroqTts(text: string): Promise<string> {
+  const res = await fetch("https://api.groq.com/openai/v1/audio/speech", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "Authorization": `Bearer ${GROQ_API_KEY}`,
+    },
+    body: JSON.stringify({
+      model: GROQ_TTS_MODEL,
+      voice: GROQ_TTS_VOICE,
+      input: text,
+      response_format: "wav",
+    }),
+  });
+  if (!res.ok) {
+    throw new Error(`Groq TTS API error ${res.status}: ${await res.text()}`);
+  }
+  const buf = await res.arrayBuffer();
+  return base64Encode(new Uint8Array(buf));
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: CORS_HEADERS });
@@ -60,7 +102,7 @@ Deno.serve(async (req: Request) => {
     if (mode === "lecture") {
       if (!lessonTitle) throw new Error("lessonTitle is required");
       const userMsg = `Lesson title: ${lessonTitle}\n\nLesson content:\n${lessonContent || "(no additional content provided — teach from the title alone)"}`;
-      text = await callGroq(LECTURE_SYSTEM, userMsg, 700);
+      text = await callGroq(LECTURE_SYSTEM, userMsg, 320);
     } else if (mode === "question") {
       if (!question) throw new Error("question is required");
       const userMsg = `Lecture topic: ${lessonTitle || "(untitled)"}\n\nLecture content so far:\n${lessonContent || ""}\n\nStudent's question: ${question}`;
@@ -72,7 +114,10 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    return new Response(JSON.stringify({ text }), {
+    text = capForTts(text);
+    const audioBase64 = await callGroqTts(text);
+
+    return new Response(JSON.stringify({ text, audioBase64 }), {
       headers: { ...CORS_HEADERS, "content-type": "application/json" },
     });
   } catch (err) {
