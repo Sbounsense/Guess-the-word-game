@@ -2,8 +2,8 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const GROQ_API_KEY = Deno.env.get("GROQ_API_KEY");
 const GROQ_MODEL = Deno.env.get("GROQ_MODEL") || "llama-3.3-70b-versatile";
-const ELEVENLABS_API_KEY = Deno.env.get("ELEVENLABS_API_KEY");
-const ELEVENLABS_VOICE_ID = Deno.env.get("ELEVENLABS_VOICE_ID") || "21m00Tcm4TlvDq8ikWAM";
+const GROQ_TTS_MODEL = Deno.env.get("GROQ_TTS_MODEL") || "canopylabs/orpheus-v1-english";
+const GROQ_TTS_VOICE = Deno.env.get("GROQ_TTS_VOICE") || "austin";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -50,22 +50,22 @@ function base64Encode(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
-async function callElevenLabs(text: string): Promise<string> {
-  const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${ELEVENLABS_VOICE_ID}`, {
+async function callGroqTts(text: string): Promise<string> {
+  const res = await fetch("https://api.groq.com/openai/v1/audio/speech", {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "xi-api-key": ELEVENLABS_API_KEY!,
-      "accept": "audio/mpeg",
+      "Authorization": `Bearer ${GROQ_API_KEY}`,
     },
     body: JSON.stringify({
-      text,
-      model_id: "eleven_multilingual_v2",
-      voice_settings: { stability: 0.5, similarity_boost: 0.75 },
+      model: GROQ_TTS_MODEL,
+      voice: GROQ_TTS_VOICE,
+      input: text,
+      response_format: "wav",
     }),
   });
   if (!res.ok) {
-    throw new Error(`ElevenLabs API error ${res.status}: ${await res.text()}`);
+    throw new Error(`Groq TTS API error ${res.status}: ${await res.text()}`);
   }
   const buf = await res.arrayBuffer();
   return base64Encode(new Uint8Array(buf));
@@ -76,9 +76,9 @@ Deno.serve(async (req: Request) => {
     return new Response(null, { headers: CORS_HEADERS });
   }
 
-  if (!GROQ_API_KEY || !ELEVENLABS_API_KEY) {
+  if (!GROQ_API_KEY) {
     return new Response(
-      JSON.stringify({ error: "AI Teacher is not configured yet — missing API keys." }),
+      JSON.stringify({ error: "AI Teacher is not configured yet — missing GROQ_API_KEY." }),
       { status: 503, headers: { ...CORS_HEADERS, "content-type": "application/json" } },
     );
   }
@@ -102,7 +102,7 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    const audioBase64 = await callElevenLabs(text);
+    const audioBase64 = await callGroqTts(text);
 
     return new Response(JSON.stringify({ text, audioBase64 }), {
       headers: { ...CORS_HEADERS, "content-type": "application/json" },

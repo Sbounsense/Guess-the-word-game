@@ -8,7 +8,7 @@ const SpeechRecognitionApi =
 
 function base64ToBlobUrl(base64) {
   const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
-  return URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' }))
+  return URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }))
 }
 
 export default function AiTeacher({ lessonTitle, lessonContent }) {
@@ -47,8 +47,8 @@ export default function AiTeacher({ lessonTitle, lessonContent }) {
   }
 
   // A couple of 500s were observed in prod immediately followed by a
-  // successful retry — looked like a transient upstream (Groq/ElevenLabs)
-  // hiccup rather than misconfiguration, so retry once before surfacing it.
+  // successful retry — looked like a transient upstream Groq hiccup
+  // rather than misconfiguration, so retry once before surfacing it.
   const invoke = async (mode, question) => {
     try {
       return await invokeOnce(mode, question)
