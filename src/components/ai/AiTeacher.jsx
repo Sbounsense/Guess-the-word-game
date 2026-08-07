@@ -5,10 +5,11 @@ import styles from './AiTeacher.module.css'
 
 const SpeechRecognitionApi =
   typeof window !== 'undefined' ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null
+const speechSynthesisApi = typeof window !== 'undefined' ? window.speechSynthesis : null
 
-function base64ToBlobUrl(base64) {
-  const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
-  return URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }))
+function pickRussianVoice() {
+  if (!speechSynthesisApi) return null
+  return speechSynthesisApi.getVoices().find((v) => v.lang?.toLowerCase().startsWith('ru')) || null
 }
 
 export default function AiTeacher({ lessonTitle, lessonContent }) {
@@ -18,9 +19,14 @@ export default function AiTeacher({ lessonTitle, lessonContent }) {
   const [transcript, setTranscript] = useState('')
   const [errorMsg, setErrorMsg] = useState('')
 
-  const audioRef = useRef(null)
-  const lectureUrlRef = useRef(null)
-  const lecturePausedAtRef = useRef(0)
+  // Groq's TTS models don't cover Russian, so speech comes from the
+  // browser's own SpeechSynthesis instead of an audio file from the
+  // server. That means "pause/resume" has to be tracked as a text
+  // position rather than audio currentTime: lectureTextRef always holds
+  // whatever lecture text hasn't been spoken yet, and lectureCharIndexRef
+  // tracks progress into it via the utterance's 'boundary' event.
+  const lectureTextRef = useRef('')
+  const lectureCharIndexRef = useRef(0)
   const recognitionRef = useRef(null)
   const transcriptRef = useRef('')
 
@@ -63,20 +69,37 @@ export default function AiTeacher({ lessonTitle, lessonContent }) {
     setState('error')
   }
 
+  const speak = (text, onEnd) => {
+    if (!speechSynthesisApi) {
+      fail(new Error('Voice playback is not supported in this browser — try Chrome.'))
+      return
+    }
+    lectureCharIndexRef.current = 0
+    const utterance = new SpeechSynthesisUtterance(text)
+    utterance.lang = 'ru-RU'
+    const voice = pickRussianVoice()
+    if (voice) utterance.voice = voice
+    utterance.onboundary = (event) => {
+      lectureCharIndexRef.current = event.charIndex
+    }
+    utterance.onend = () => onEnd?.()
+    utterance.onerror = (event) => {
+      if (event.error === 'canceled' || event.error === 'interrupted') return
+      fail(new Error('Speech playback failed — try again.'))
+    }
+    speechSynthesisApi.cancel()
+    speechSynthesisApi.speak(utterance)
+  }
+
   const startLecture = async () => {
     setState('loading-lecture')
     setErrorMsg('')
     try {
       const data = await invoke('lecture')
       setCaptionText(data.text)
-      const url = base64ToBlobUrl(data.audioBase64)
-      lectureUrlRef.current = url
-      const audio = audioRef.current
-      audio.src = url
-      audio.currentTime = 0
-      audio.onended = () => setState('idle')
+      lectureTextRef.current = data.text
       setState('lecturing')
-      await audio.play()
+      speak(data.text, () => setState('idle'))
     } catch (e) {
       fail(e)
     }
@@ -84,9 +107,8 @@ export default function AiTeacher({ lessonTitle, lessonContent }) {
 
   const raiseHand = () => {
     if (state !== 'lecturing') return
-    const audio = audioRef.current
-    lecturePausedAtRef.current = audio.currentTime
-    audio.pause()
+    lectureTextRef.current = lectureTextRef.current.slice(lectureCharIndexRef.current)
+    speechSynthesisApi?.cancel()
 
     if (!SpeechRecognitionApi) {
       fail(new Error('Voice input is not supported in this browser — try Chrome.'))
@@ -98,7 +120,7 @@ export default function AiTeacher({ lessonTitle, lessonContent }) {
     setState('listening')
 
     const recognition = new SpeechRecognitionApi()
-    recognition.lang = 'en-US'
+    recognition.lang = 'ru-RU'
     recognition.interimResults = true
     recognition.maxAlternatives = 1
 
@@ -135,47 +157,33 @@ export default function AiTeacher({ lessonTitle, lessonContent }) {
     const q = transcriptRef.current.trim()
     if (!q) {
       setState('lecturing')
-      audioRef.current?.play()
+      speak(lectureTextRef.current, () => setState('idle'))
       return
     }
     setState('loading-answer')
     try {
       const data = await invoke('question', q)
       setCaptionText(data.text)
-      const url = base64ToBlobUrl(data.audioBase64)
-      const audio = audioRef.current
-      audio.src = url
-      audio.onended = () => {
-        URL.revokeObjectURL(url)
-        resumeLecture()
-      }
       setState('answering')
-      await audio.play()
+      speak(data.text, resumeLecture)
     } catch (e) {
       fail(e)
     }
   }
 
   const resumeLecture = () => {
-    const audio = audioRef.current
-    if (!lectureUrlRef.current) {
+    if (!lectureTextRef.current) {
       setState('idle')
       return
     }
-    audio.src = lectureUrlRef.current
-    audio.currentTime = lecturePausedAtRef.current
-    audio.onended = () => setState('idle')
     setState('lecturing')
-    audio.play()
+    speak(lectureTextRef.current, () => setState('idle'))
   }
 
   const stop = () => {
-    audioRef.current?.pause()
+    speechSynthesisApi?.cancel()
     recognitionRef.current?.stop()
-    if (lectureUrlRef.current) {
-      URL.revokeObjectURL(lectureUrlRef.current)
-      lectureUrlRef.current = null
-    }
+    lectureTextRef.current = ''
     setCaptionText('')
     setState('idle')
   }
@@ -199,8 +207,6 @@ export default function AiTeacher({ lessonTitle, lessonContent }) {
 
   return (
     <div className={`eq-card ${styles.wrap}`}>
-      <audio ref={audioRef} className={styles.hiddenAudio} />
-
       <div className={styles.row}>
         <button
           type="button"
