@@ -4,6 +4,7 @@ import { useData } from '../../context/DataContext.jsx'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 import Card from '../../components/ui/Card.jsx'
 import Button from '../../components/ui/Button.jsx'
+import Icon from '../../components/icons/Icon.jsx'
 import styles from './TeacherDashboard.module.css'
 
 export default function TeacherDashboard() {
@@ -30,7 +31,7 @@ export default function TeacherDashboard() {
     return count + subs.length
   }, 0)
 
-  const taskTypeIcon = { text: '✏️', photo: '📸', voice: '🎙️', flashcard: '🃏', quiz: '🧠' }
+  const taskTypeIcon = { text: 'pencil', photo: '📸', voice: '🎙️', flashcard: '🃏', quiz: 'quiz' }
 
   // Students blocked mid-test (anti-cheat) — only for this teacher's tests
   const myTestIds = new Set([...myTests.map(t => t.id), ...myMonthlyTests.map(t => t.id)])
@@ -249,7 +250,7 @@ export default function TeacherDashboard() {
                   return (
                     <Card key={h.id} className={styles.itemCard}>
                       <div className={styles.hwCardHeader}>
-                        <span className={styles.taskIcon}>{taskTypeIcon[h.task_type] || '📋'}</span>
+                        <span className={styles.taskIcon}><Icon name={taskTypeIcon[h.task_type] || '📋'} size={18} /></span>
                         <div className={styles.hwInfo}>
                           <div className={styles.itemTitle}>{h.title}</div>
                           <div className={styles.itemMeta}>

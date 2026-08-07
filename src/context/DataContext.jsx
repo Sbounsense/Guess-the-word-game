@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { genId } from '../utils/id.js'
+import Icon from '../components/icons/Icon.jsx'
 
 const DataContext = createContext(null)
 
@@ -161,7 +162,7 @@ export function DataProvider({ children }) {
     }
     const { error } = await supabase.from('groups').upsert(row)
     if (error) { showToast('Failed to save group: ' + error.message, true); return null }
-    showToast('Group saved ✓')
+    showToast('Group saved')
     await loadAll()
     return row
   }
@@ -195,7 +196,7 @@ export function DataProvider({ children }) {
     const deckData = { ...deck, id: deck.id || genId('deck'), createdAt: deck.createdAt || new Date().toISOString(), subjectId: deck.subjectId || null }
     const { error } = await supabase.from('decks').upsert(deckData)
     if (error) { showToast('Failed to save deck: ' + error.message, true); return deckData }
-    showToast('Deck saved ✓')
+    showToast('Deck saved')
     await loadAll()
     return deckData
   }
@@ -211,7 +212,7 @@ export function DataProvider({ children }) {
     const modData = { ...mod, id: mod.id || genId('mod'), lessonIds: mod.lessonIds || [], createdAt: mod.createdAt || new Date().toISOString(), subjectId: mod.subjectId || null }
     const { error } = await supabase.from('modules').upsert(modData)
     if (error) { showToast('Failed to save module: ' + error.message, true); return }
-    showToast('Module saved ✓')
+    showToast('Module saved')
     await loadAll()
   }
   const deleteModule = async (id) => {
@@ -238,7 +239,7 @@ export function DataProvider({ children }) {
       }
     }
 
-    showToast('Lesson saved ✓')
+    showToast('Lesson saved')
     await loadAll()
   }
   const deleteLesson = async (id) => {
@@ -262,7 +263,7 @@ export function DataProvider({ children }) {
     const hwData = { ...hw, id: hw.id || genId('hw'), createdAt: hw.createdAt || new Date().toISOString() }
     const { error } = await supabase.from('homework').upsert(hwData)
     if (error) { showToast('Failed to save homework: ' + error.message, true); return }
-    showToast('Homework saved ✓')
+    showToast('Homework saved')
     await loadAll()
   }
   const deleteHomework = async (id) => {
@@ -300,7 +301,7 @@ export function DataProvider({ children }) {
       .select()
       .single()
     if (error) { showToast('Failed to save grade: ' + error.message, true); return }
-    showToast('Grade saved ✓')
+    showToast('Grade saved')
     setSubmissions(prev => prev.map(s => s.id === submissionId ? { ...s, grade, grade_feedback: feedback } : s))
     return data
   }
@@ -311,7 +312,7 @@ export function DataProvider({ children }) {
     const row = { ...test, id: test.id || genId('wt'), created_at: test.created_at || new Date().toISOString() }
     const { error } = await supabase.from('weekly_tests').upsert(row)
     if (error) { showToast('Failed to save test: ' + error.message, true); return null }
-    showToast('Test saved ✓')
+    showToast('Test saved')
     await loadAll()
     return row
   }
@@ -335,7 +336,7 @@ export function DataProvider({ children }) {
     const row = { ...test, id: test.id || genId('mt'), created_at: test.created_at || new Date().toISOString() }
     const { error } = await supabase.from('monthly_tests').upsert(row)
     if (error) { showToast('Failed to save monthly test: ' + error.message, true); return null }
-    showToast('Monthly test saved ✓')
+    showToast('Monthly test saved')
     await loadAll()
     return row
   }
@@ -362,7 +363,7 @@ export function DataProvider({ children }) {
       .select()
       .single()
     if (error) { showToast('Failed to unblock: ' + error.message, true); return null }
-    showToast('Student unblocked ✓')
+    showToast('Student unblocked')
     setTestBlocks(prev => prev.map(b => b.id === blockId ? data : b))
     return data
   }
@@ -422,7 +423,7 @@ export function DataProvider({ children }) {
       saveToast,
     }}>
       {children}
-      {saveToast && <div className="toast">✓ {saveToast}</div>}
+      {saveToast && <div className="toast" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Icon name="check" size={16} /> {saveToast}</div>}
       {saveError && <div className="toast" style={{ background: 'var(--error-container)', color: 'var(--error)', boxShadow: '0 4px 24px rgba(0,0,0,0.5)' }}>⚠ {saveError}</div>}
     </DataContext.Provider>
   )

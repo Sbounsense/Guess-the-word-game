@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from 'react'
 import { shuffle } from '../../utils/shuffle.js'
 import { useLanguage } from '../../context/LanguageContext.jsx'
+import Icon from '../icons/Icon.jsx'
 import styles from './MultipleChoice.module.css'
 
 const LETTERS = ['A', 'B', 'C', 'D']
@@ -33,7 +34,7 @@ export default function MultipleChoice({
   onCheck,
   onExit,
   deckTitle = '',
-  deckEmoji = '📚',
+  deckEmoji = 'book',
   deckColor = 'var(--primary)',
   timeLeft = null,
   reviewingMistakes = false,
@@ -104,7 +105,7 @@ export default function MultipleChoice({
             <div className="eq-fill" style={{ width: `${progress}%` }} />
           </div>
           <div className={`display ${styles.combo} ${combo > 1 ? styles.comboHot : ''}`}>
-            <span key={combo} style={combo > 1 ? { display: 'inline-block', animation: 'eq-flame .6s ease' } : undefined}>🔥</span>
+            <span key={combo} style={combo > 1 ? { display: 'inline-block', animation: 'eq-flame .6s ease' } : undefined}><Icon name="flame" size={16} style={{ display: 'inline-block', verticalAlign: '-3px' }} /></span>
             {' '}{combo}
           </div>
         </div>
@@ -129,8 +130,8 @@ export default function MultipleChoice({
             </div>
           )}
 
-          <div className={`eq-eyebrow ${styles.eyebrow}`} style={{ color: deckColor }}>
-            {deckEmoji} {deckTitle} · {index + 1} of {total}
+          <div className={`eq-eyebrow ${styles.eyebrow}`} style={{ color: deckColor, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <Icon name={deckEmoji} size={14} /> {deckTitle} · {index + 1} of {total}
           </div>
           <h2 className={styles.title}>{t('eq.whichWord')}</h2>
 
@@ -147,12 +148,12 @@ export default function MultipleChoice({
                   className={`eq-chip ${styles.hear}`}
                   onClick={(e) => { e.stopPropagation(); speak(card.term, language) }}
                 >
-                  {t('eq.hearWord')}
+                  <Icon name="speaker" size={14} style={{ display: 'inline-block', verticalAlign: '-2px', marginRight: 5 }} /> {t('eq.hearWord')}
                 </button>
               </div>
             ) : (
               <div className="eq-pop">
-                <div className={`eq-eyebrow ${styles.hintLabel}`}>{t('eq.hint')}</div>
+                <div className={`eq-eyebrow ${styles.hintLabel}`} style={{ display: 'flex', alignItems: 'center', gap: 5 }}><Icon name="bulb" size={13} /> {t('eq.hint')}</div>
                 <p className={styles.hintText}>{card.hint || maskTerm(card.term)}</p>
               </div>
             )}

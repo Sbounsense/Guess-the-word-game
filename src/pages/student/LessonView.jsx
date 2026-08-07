@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { useData } from '../../context/DataContext.jsx'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 import AiTeacher from '../../components/ai/AiTeacher.jsx'
+import Icon from '../../components/icons/Icon.jsx'
 import styles from './LessonView.module.css'
 
 // pdfjs-dist is ~150KB gzipped — load it only when a student actually opens
@@ -80,7 +81,7 @@ export default function LessonView() {
               {deck && (
                 <div className={`eq-card ${styles.practiceCard}`}>
                   <div className={styles.practiceInfo}>
-                    <span className={styles.practiceTile}>📖</span>
+                    <span className={styles.practiceTile}><Icon name="book" size={24} /></span>
                     <div className={styles.practiceText}>
                       <div className={styles.practiceTitle}>{t('lesson.practiceDeck', { title: deck.title })}</div>
                       <div className={styles.practiceCount}>{t('lesson.cardsCount', { n: (deck.cards || []).length })}</div>
@@ -98,7 +99,7 @@ export default function LessonView() {
               {/* PDF materials */}
               {pdfs.length > 0 && (
                 <div className={styles.pdfSection}>
-                  <h3 className={styles.sectionTitle}>{t('lesson.materials')}</h3>
+                  <h3 className={styles.sectionTitle} style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Icon name="scroll" size={18} /> {t('lesson.materials')}</h3>
                   <div className={styles.pdfList}>
                     {pdfs.map(p => (
                       <button
@@ -107,7 +108,7 @@ export default function LessonView() {
                         onClick={() => setActivePdf(p)}
                         className={`eq-card eq-tap ${styles.pdfLink}`}
                       >
-                        <span className={styles.pdfTile}>📄</span>
+                        <span className={styles.pdfTile}><Icon name="scroll" size={20} /></span>
                         <span className={styles.pdfName}>{p.name}</span>
                         <span className={styles.pdfDownload}>{t('lesson.open')}</span>
                       </button>
@@ -125,7 +126,7 @@ export default function LessonView() {
             shorter) sidebar ran out of content above. */}
         {youtubeId && (
           <div className={styles.videoSection}>
-            <h3 className={styles.sectionTitle}>{t('lesson.video')}</h3>
+            <h3 className={styles.sectionTitle} style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Icon name="film" size={18} /> {t('lesson.video')}</h3>
             <div className={styles.videoWrapper}>
               <iframe
                 src={`https://www.youtube.com/embed/${youtubeId}`}

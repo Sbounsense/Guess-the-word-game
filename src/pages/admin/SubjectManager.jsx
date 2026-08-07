@@ -3,6 +3,7 @@ import { useData } from '../../context/DataContext.jsx'
 import { genId } from '../../utils/id.js'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
+import Icon from '../../components/icons/Icon.jsx'
 import styles from './SubjectManager.module.css'
 
 const PRESET_COLORS = ['#4dabf7','#69db7c','#ffd43b','#ff7a7a','#cc5de8','#ff8c42','#38d9a9']
@@ -46,7 +47,7 @@ export default function SubjectManager() {
         {subjects.map(s => (
           <Card key={s.id}>
             <div className={styles.subject}>
-              <span className={styles.icon}>{s.icon}</span>
+              <span className={styles.icon}><Icon name={s.icon} size={22} /></span>
               <div className={styles.info}>
                 <div className={styles.name}>{s.label}</div>
                 <div className={styles.colorDotSmall} style={{ background: s.color }} />

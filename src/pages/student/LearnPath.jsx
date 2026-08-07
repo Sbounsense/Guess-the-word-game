@@ -4,9 +4,10 @@ import { useAuth } from '../../context/AuthContext.jsx'
 import { useData } from '../../context/DataContext.jsx'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 import { Mascot } from '../../components/ui/EqKit.jsx'
+import Icon from '../../components/icons/Icon.jsx'
 import styles from './LearnPath.module.css'
 
-const NODE_EMOJIS = ['📖', '✏️', '🧠', '🗺️', '🎯', '🧩', '🚀', '🌟', '🎨', '🔤', '💬', '🏆']
+const NODE_EMOJIS = ['book', 'pencil', 'quiz', '🗺️', 'target', '🧩', 'rocket', 'sparkle', '🎨', '🔤', '💬', 'trophy']
 
 export default function LearnPath() {
   const { currentUser } = useAuth()
@@ -76,7 +77,7 @@ export default function LearnPath() {
                     {t('eq.lessonsProgress', { done: doneCount, total: lessons.length })}
                   </div>
                 </div>
-                <div className={styles.bannerEmoji}>{subject?.icon || '📚'}</div>
+                <div className={styles.bannerEmoji}><Icon name={subject?.icon || 'book'} size={28} /></div>
               </div>
 
               {/* lesson path */}
@@ -107,9 +108,9 @@ export default function LearnPath() {
                             isCurrent ? 'eq-float' : '',
                           ].join(' ')}
                         >
-                          {isDone && <span className={styles.doneChip}>✓</span>}
+                          {isDone && <span className={styles.doneChip}><Icon name="check" size={14} /></span>}
                           <span className={styles.nodeEmoji}>
-                            {isLocked ? '🔒' : NODE_EMOJIS[i % NODE_EMOJIS.length]}
+                            <Icon name={isLocked ? 'lock' : NODE_EMOJIS[i % NODE_EMOJIS.length]} size={22} />
                           </span>
                         </button>
                         <span className={`${styles.nodeLabel} ${isLocked ? styles.nodeLabelLocked : ''}`}>

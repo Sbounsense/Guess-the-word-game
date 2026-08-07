@@ -2,6 +2,7 @@ import { useData } from '../../context/DataContext.jsx'
 import { useGamification } from '../../context/GamificationContext.jsx'
 import { calcLevel } from '../../utils/gamification.js'
 import Card from '../../components/ui/Card.jsx'
+import Icon from '../../components/icons/Icon.jsx'
 import styles from './AdminReports.module.css'
 
 export default function AdminReports() {
@@ -58,7 +59,7 @@ export default function AdminReports() {
                     <td>Lv {lvl.level} — {lvl.label}</td>
                     <td className={styles.xp}>{g.totalXP}</td>
                     <td>{sp.length}</td>
-                    <td>🔥 {g.currentStreak}</td>
+                    <td><span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="flame" size={14} /> {g.currentStreak}</span></td>
                   </tr>
                 )
               })}

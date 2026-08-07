@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import Icon from '../icons/Icon.jsx'
 
 /* EduQuest student redesign — shared UI primitives.
    Used only inside an `.eq` wrapper (see src/styles/eq.css). */
@@ -77,7 +78,7 @@ export function CountUp({ to, dur = 900, prefix = '', suffix = '' }) {
 export function Mascot({ message, size = 50 }) {
   return (
     <div className="eq-mascot">
-      <div className="eq-float" style={{ fontSize: size, lineHeight: 1, flex: 'none', filter: 'drop-shadow(0 8px 12px rgba(124,92,252,0.28))' }}>🦉</div>
+      <Icon name="owl" size={size} className="eq-float" style={{ color: 'var(--primary)', flex: 'none', filter: 'drop-shadow(0 8px 12px rgba(124,92,252,0.28))' }} />
       <div className="eq-bubble">{message}</div>
     </div>
   )

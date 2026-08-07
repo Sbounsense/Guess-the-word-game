@@ -4,6 +4,7 @@ import { useData } from '../../context/DataContext.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 import { supabase } from '../../lib/supabase.js'
+import Icon from '../../components/icons/Icon.jsx'
 import styles from './TeacherLiveView.module.css'
 
 function answerLabel(q, answer) {
@@ -228,10 +229,10 @@ export default function TeacherLiveView({ monthly = false }) {
                     <div className={styles.sInfo}>
                       <span className={styles.sName}>{s.name}</span>
                       {submitted
-                        ? <span className={styles.doneBadge}>✓ Submitted</span>
+                        ? <span className={styles.doneBadge}><Icon name="check" size={12} style={{ display: 'inline-block', verticalAlign: '-1px', marginRight: 3 }} /> Submitted</span>
                         : block
                           ? <span className={styles.blockedBadge}>🚫 Blocked</span>
-                          : done && <span className={styles.doneBadge}>✓ {t('liveView.done')}</span>}
+                          : done && <span className={styles.doneBadge}><Icon name="check" size={12} style={{ display: 'inline-block', verticalAlign: '-1px', marginRight: 3 }} /> {t('liveView.done')}</span>}
                     </div>
                     {block && !submitted && (
                       <button className={styles.unblockBtn} onClick={() => unblockTest(block.id, currentUser.id)}>

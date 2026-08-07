@@ -4,6 +4,7 @@ import { useData } from '../../context/DataContext.jsx'
 import { genId } from '../../utils/id.js'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
+import Icon from '../../components/icons/Icon.jsx'
 import styles from './LessonEditor.module.css'
 
 export default function LessonEditor() {
@@ -112,7 +113,7 @@ export default function LessonEditor() {
             <div className={styles.pdfList}>
               {pdfAttachments.map(p => (
                 <div key={p.url} className={styles.pdfRow}>
-                  <span>📄</span>
+                  <span><Icon name="scroll" size={18} /></span>
                   <a href={p.url} target="_blank" rel="noreferrer" className={styles.pdfLink}>{p.name}</a>
                   <button type="button" className={styles.removeBtn} onClick={() => removePdf(p.url)}>Remove</button>
                 </div>

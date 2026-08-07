@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useLanguage } from '../../context/LanguageContext.jsx'
+import Icon from '../icons/Icon.jsx'
 import styles from './WordGuessGame.module.css'
 
 const LATIN = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
@@ -55,7 +56,7 @@ export default function WordGuessGame({ card, onResult, language = 'en' }) {
             className={`eq-chip ${styles.speakBtn}`}
             onClick={() => speak(card.definition, language)}
             title="Read aloud"
-          >🔊</button>
+          ><Icon name="speaker" size={18} /></button>
         </div>
       </div>
 

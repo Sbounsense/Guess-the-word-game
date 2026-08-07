@@ -5,6 +5,7 @@ import { useData } from '../../context/DataContext.jsx'
 import { genId } from '../../utils/id.js'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
+import Icon from '../../components/icons/Icon.jsx'
 import styles from './WeeklyTestEditor.module.css'
 
 const Q_TYPES = [
@@ -142,7 +143,7 @@ export default function WeeklyTestEditor() {
                   <div key={oi} className={styles.optRow}>
                     <input type="radio" name={`correct-${qi}`} checked={q.correct === oi} onChange={() => updateQ(qi, 'correct', oi)} title="Mark as correct" />
                     <input className={styles.input} value={opt} onChange={e => updateOpt(qi, oi, e.target.value)} placeholder={`Option ${oi + 1}`} style={{ flex: 1 }} />
-                    {q.correct === oi && <span className={styles.correctBadge}>✓ Correct</span>}
+                    {q.correct === oi && <span className={styles.correctBadge}><Icon name="check" size={13} style={{ display: 'inline-block', verticalAlign: '-2px', marginRight: 3 }} /> Correct</span>}
                   </div>
                 ))}
 

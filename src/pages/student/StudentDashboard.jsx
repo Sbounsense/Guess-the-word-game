@@ -6,6 +6,7 @@ import { useLanguage } from '../../context/LanguageContext.jsx'
 import { calcLevel } from '../../utils/gamification.js'
 import { isDue } from '../../utils/spacedRepetition.js'
 import { Ring, Mascot } from '../../components/ui/EqKit.jsx'
+import Icon from '../../components/icons/Icon.jsx'
 import styles from './StudentDashboard.module.css'
 
 const MOD_COLORS = ['#7C5CFC', '#FF8A33', '#2BA6FF', '#1FB585', '#FF5C93', '#FFB020']
@@ -70,7 +71,7 @@ export default function StudentDashboard() {
     return Math.round((deckIds.filter(id => doneDecks.has(id)).length / deckIds.length) * 100)
   }
   const subjectOf  = (mod) => subjects.find(s => s.id === mod.subjectId)
-  const emojiOf    = (mod) => subjectOf(mod)?.icon || '📘'
+  const emojiOf    = (mod) => subjectOf(mod)?.icon || 'book'
 
   // Continue-learning target: first incomplete lesson across assigned modules
   let continueTarget = null
@@ -123,7 +124,7 @@ export default function StudentDashboard() {
   const reviewDecks = getDecks().filter(d => dueByDeck[d.id])
   const totalDue = reviewDecks.reduce((s, d) => s + dueByDeck[d.id], 0)
 
-  const taskIcon = { text: '✏️', photo: '📸', voice: '🎙️', flashcard: '🃏', quiz: '🧠' }
+  const taskIcon = { text: 'pencil', photo: '📸', voice: '🎙️', flashcard: '🃏', quiz: 'quiz' }
   const firstName = (currentUser.name || '').split(' ')[0]
   let weekday
   try { weekday = new Date().toLocaleDateString(lang, { weekday: 'long' }) }
@@ -143,13 +144,13 @@ export default function StudentDashboard() {
               <h1 className={styles.greetH1}>{t('eq.hi', { name: firstName })}</h1>
             </div>
             <div className={styles.statPills}>
-              <span className="eq-stat-pill" style={{ color: 'var(--streak)' }}>🔥 {stats.currentStreak}</span>
+              <span className="eq-stat-pill" style={{ color: 'var(--streak)' }}><Icon name="flame" size={16} /> {stats.currentStreak}</span>
               {(stats.streakFreezes || 0) > 0 && (
                 <span className="eq-stat-pill" style={{ color: 'var(--sky)' }} title="Streak freezes — they save your streak if you miss a day">
                   🧊 {stats.streakFreezes}
                 </span>
               )}
-              <span className="eq-stat-pill" style={{ color: 'var(--gold)' }}>⭐ {stats.totalXP.toLocaleString()}</span>
+              <span className="eq-stat-pill" style={{ color: 'var(--gold)' }}><Icon name="star" size={16} /> {stats.totalXP.toLocaleString()}</span>
             </div>
           </div>
 
@@ -163,7 +164,7 @@ export default function StudentDashboard() {
             <button className={`${styles.heroCard} eq-tap`}
               onClick={() => navigate(`/modules/${continueTarget.mod.id}/lessons/${continueTarget.lesson.id}`)}>
               <div className={styles.heroGrad}>
-                <div className={styles.heroEmoji}>{emojiOf(continueTarget.mod)}</div>
+                <div className={styles.heroEmoji}><Icon name={emojiOf(continueTarget.mod)} size={28} /></div>
                 <div className={styles.heroBody}>
                   <div className={styles.heroEyebrow}>{t('eq.continueLearning')}</div>
                   <div className={styles.heroTitle}>{continueTarget.lesson.title}</div>
@@ -202,7 +203,7 @@ export default function StudentDashboard() {
               {weekDays.map(d => (
                 <div key={d.iso} className={styles.dayCol}>
                   <div className={`${styles.dayCircle} ${d.done ? styles.dayDone : d.today ? styles.dayToday : styles.dayFuture}`}>
-                    {d.done ? '🔥' : ''}
+                    {d.done ? <Icon name="flame" size={16} /> : ''}
                   </div>
                   <span className={`${styles.dayLabel} ${d.today ? styles.dayLabelToday : ''}`}>{d.letter}</span>
                 </div>
@@ -229,7 +230,7 @@ export default function StudentDashboard() {
           {totalDue > 0 && (
             <section className={styles.section}>
               <div className={styles.sectionHead}>
-                <h2 className={styles.sectionTitle}>🧠 Smart Review</h2>
+                <h2 className={styles.sectionTitle} style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Icon name="quiz" size={20} /> Smart Review</h2>
                 <span className={styles.countChip}>{totalDue} due</span>
               </div>
               {reviewDecks.map(d => (
@@ -310,7 +311,7 @@ export default function StudentDashboard() {
                   const color = subjectOf(mod)?.color || MOD_COLORS[i % MOD_COLORS.length]
                   return (
                     <button key={mod.id} className={`${styles.subjectCard} eq-tap`} onClick={() => navigate(`/modules/${mod.id}`)}>
-                      <div className={styles.subjectIcon} style={{ background: softTint(color) }}>{emojiOf(mod)}</div>
+                      <div className={styles.subjectIcon} style={{ background: softTint(color) }}><Icon name={emojiOf(mod)} size={22} /></div>
                       <h3 className={styles.subjectName}>{mod.title}</h3>
                       <div className={styles.subjectSub}>{t('eq.lessonsN', { n: lessons.length })}</div>
                       <div className={styles.subjectTrack}>
@@ -335,7 +336,7 @@ export default function StudentDashboard() {
                 return (
                   <button key={hw.id} className={`${styles.listCard} eq-tap`} onClick={() => navigate(`/homework/${hw.id}`)}>
                     <span className={styles.listIcon} style={{ background: urgent ? 'var(--error-soft)' : 'var(--surface-3)' }}>
-                      {taskIcon[hw.task_type] || '📋'}
+                      <Icon name={taskIcon[hw.task_type] || '📋'} size={20} />
                     </span>
                     <div className={styles.listInfo}>
                       <div className={styles.listTitle}>{hw.title}</div>
@@ -444,7 +445,7 @@ export default function StudentDashboard() {
               </div>
               <div className={styles.sideStat}>
                 <span className={styles.sideNum}>{stats.longestStreak}</span>
-                <span className={styles.sideLbl}>Best 🔥</span>
+                <span className={styles.sideLbl} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Best <Icon name="flame" size={13} /></span>
               </div>
             </div>
           </div>

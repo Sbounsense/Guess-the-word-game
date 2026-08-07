@@ -13,12 +13,13 @@ import WordGuessGame from '../../components/game/WordGuessGame.jsx'
 import FlashcardFlip from '../../components/game/FlashcardFlip.jsx'
 import MultipleChoice from '../../components/game/MultipleChoice.jsx'
 import { Confetti, CountUp } from '../../components/ui/EqKit.jsx'
+import Icon from '../../components/icons/Icon.jsx'
 import styles from './StudySession.module.css'
 
 const MODES = [
   { id: 'word_guess', label: 'Word Guess', icon: '🔡', desc: 'Type the answer using letter tiles',      soft: 'var(--sky-soft)' },
   { id: 'flashcard',  label: 'Flashcard',  icon: '🃏', desc: 'Flip cards and self-rate your knowledge', soft: 'var(--primary-soft)' },
-  { id: 'quiz',       label: 'Quiz',       icon: '✅', desc: 'Pick the right answer from 4 choices',    soft: 'var(--success-soft)' },
+  { id: 'quiz',       label: 'Quiz',       icon: 'check', desc: 'Pick the right answer from 4 choices',    soft: 'var(--success-soft)' },
   { id: 'timed',      label: 'Timed',      icon: '⏱️', desc: 'Race the clock — 10 seconds per card',    soft: 'var(--gold-soft)' },
   { id: 'matching',   label: 'Matching',   icon: '🔗', desc: 'Connect each term to its definition',     soft: 'var(--pink-soft)' },
 ]
@@ -151,7 +152,7 @@ export default function StudySession() {
 
   const returnTo = searchParams.get('from') || '/student'
   const subject = (getSubjects() || []).find(s => s.id === deck.subjectId)
-  const subjEmoji = subject?.icon || '📚'
+  const subjEmoji = subject?.icon || 'book'
   const subjColor = subject?.color || 'var(--primary)'
   const isQuiz = mode === 'quiz' || mode === 'timed'
 
@@ -170,7 +171,7 @@ export default function StudySession() {
       {newBadges.length > 0 && (
         <div className={styles.badgeToast} onClick={dismissBadges}>
           <div className={styles.badgeInner}>
-            🏅 Badge Earned! {newBadges.map(id => BADGE_DEFS.find(b => b.id === id)?.name || id).join(', ')}
+            <Icon name="medal" size={18} style={{ display: 'inline-block', verticalAlign: '-4px', marginRight: 6 }} /> Badge Earned! {newBadges.map(id => BADGE_DEFS.find(b => b.id === id)?.name || id).join(', ')}
             <span className={styles.dismiss}>Tap to dismiss</span>
           </div>
         </div>
@@ -179,10 +180,12 @@ export default function StudySession() {
       {/* ── mode selection ── */}
       {!mode && !done && (
         <div className={`eq-pad ${styles.modeSelect}`}>
-          <div className="eq-eyebrow" style={{ color: subjColor }}>
-            {subjEmoji} {subject?.label || subject?.name || 'Deck'} · {sessionCards.length} {reviewOnly ? 'cards due' : 'cards'}
+          <div className="eq-eyebrow" style={{ color: subjColor, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <Icon name={subjEmoji} size={14} /> {subject?.label || subject?.name || 'Deck'} · {sessionCards.length} {reviewOnly ? 'cards due' : 'cards'}
           </div>
-          <h1 className={styles.deckTitle}>{reviewOnly ? `🧠 Smart Review · ${deck.title}` : deck.title}</h1>
+          <h1 className={styles.deckTitle}>
+            {reviewOnly ? <><Icon name="quiz" size={22} style={{ display: 'inline-block', verticalAlign: '-4px', marginRight: 8 }} /> Smart Review · {deck.title}</> : deck.title}
+          </h1>
           {sessionCards.length === 0 ? (
             <p className={styles.emptyMsg}>
               {reviewOnly
@@ -195,7 +198,7 @@ export default function StudySession() {
               <div className={`${styles.modeList} eq-stagger`}>
                 {MODES.map(m => (
                   <button key={m.id} type="button" className={`eq-card eq-tap ${styles.modeCard}`} onClick={() => startSession(m.id)}>
-                    <span className={styles.modeIcon} style={{ background: m.soft }}>{m.icon}</span>
+                    <span className={styles.modeIcon} style={{ background: m.soft }}><Icon name={m.icon} size={22} /></span>
                     <span className={styles.modeText}>
                       <span className={styles.modeName}>{m.label}</span>
                       <span className={styles.modeDesc}>{m.desc}</span>
@@ -273,7 +276,7 @@ export default function StudySession() {
           <Confetti run count={perfect ? 90 : 64} />
           <div className={styles.resultInner}>
             <div className={styles.resultHero}>
-              <div className={`eq-pop ${styles.resultEmoji}`}>{perfect ? '🏆' : '🎉'}</div>
+              <div className={`eq-pop ${styles.resultEmoji}`}>{perfect ? <Icon name="trophy" size={96} style={{ margin: '0 auto' }} /> : '🎉'}</div>
               <div className={`eq-eyebrow eq-rise ${styles.resultEyebrow}`}>{t('eq.lessonComplete')}</div>
               <h1 className={`eq-rise ${styles.resultTitle}`}>
                 {perfect ? t('eq.perfectScore') : t('eq.greatJob', { name: firstName })}
@@ -282,19 +285,19 @@ export default function StudySession() {
 
               <div className={`eq-rise ${styles.statRow}`}>
                 <div className={`eq-card ${styles.statCard}`}>
-                  <div className={styles.statTile} style={{ background: 'var(--gold-soft)' }}>⭐</div>
+                  <div className={styles.statTile} style={{ background: 'var(--gold-soft)' }}><Icon name="star" size={22} /></div>
                   <div className={`display ${styles.statValue}`} style={{ color: 'var(--gold)' }}>
                     <CountUp to={sessionResult.xp} prefix="+" dur={1100} />
                   </div>
                   <div className={`eq-muted ${styles.statLabel}`}>{t('eq.xpEarned')}</div>
                 </div>
                 <div className={`eq-card ${styles.statCard}`}>
-                  <div className={styles.statTile} style={{ background: 'var(--success-soft)' }}>🎯</div>
+                  <div className={styles.statTile} style={{ background: 'var(--success-soft)' }}><Icon name="target" size={22} /></div>
                   <div className={`display ${styles.statValue}`} style={{ color: 'var(--success)' }}>{acc}%</div>
                   <div className={`eq-muted ${styles.statLabel}`}>{t('eq.accuracy')}</div>
                 </div>
                 <div className={`eq-card ${styles.statCard}`}>
-                  <div className={styles.statTile} style={{ background: 'var(--sky-soft)' }}>✅</div>
+                  <div className={styles.statTile} style={{ background: 'var(--sky-soft)' }}><Icon name="check" size={22} /></div>
                   <div className={`display ${styles.statValue}`} style={{ color: 'var(--sky)' }}>
                     {sessionResult.correct}/{sessionResult.total}
                   </div>

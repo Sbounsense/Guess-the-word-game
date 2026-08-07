@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import Icon from '../icons/Icon.jsx'
 import styles from './MatchingGame.module.css'
 
 export default function MatchingGame({ cards, onComplete }) {
@@ -76,7 +77,7 @@ export default function MatchingGame({ cards, onComplete }) {
       onClick={onClick}
       disabled={matched.has(item.cardIdx)}
     >
-      {matched.has(item.cardIdx) && <span className={styles.tick}>✓</span>}
+      {matched.has(item.cardIdx) && <span className={styles.tick}><Icon name="check" size={14} /></span>}
       {item.text}
     </button>
   )

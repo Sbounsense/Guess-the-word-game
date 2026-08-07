@@ -5,6 +5,7 @@ import { useLanguage } from '../../context/LanguageContext.jsx'
 import { calcLevel } from '../../utils/gamification.js'
 import { BADGE_DEFS } from '../../data/badges.js'
 import { Ring } from '../../components/ui/EqKit.jsx'
+import Icon from '../../components/icons/Icon.jsx'
 import styles from './Profile.module.css'
 
 const BADGE_TILE_COLORS = [
@@ -31,10 +32,10 @@ export default function Profile() {
 
   const earnedIds = stats.badges || []
   const statTiles = [
-    { emoji: '🔥', value: stats.currentStreak || 0,                  label: t('eq.dayStreak') },
-    { emoji: '⭐', value: (stats.totalXP || 0).toLocaleString(),     label: t('eq.totalXp') },
-    { emoji: '📘', value: lessonsDone,                               label: t('eq.lessons') },
-    { emoji: '🎯', value: `${accuracy}%`,                            label: t('eq.accuracy') },
+    { emoji: 'flame',  value: stats.currentStreak || 0,              label: t('eq.dayStreak') },
+    { emoji: 'star',   value: (stats.totalXP || 0).toLocaleString(), label: t('eq.totalXp') },
+    { emoji: 'book',   value: lessonsDone,                           label: t('eq.lessons') },
+    { emoji: 'target', value: `${accuracy}%`,                        label: t('eq.accuracy') },
   ]
 
   // Study calendar heatmap — last 84 days (12 weeks)
@@ -89,7 +90,7 @@ export default function Profile() {
         <div className={styles.statGrid}>
           {statTiles.map(s => (
             <div key={s.label} className={`eq-card ${styles.statCard}`}>
-              <div className={styles.statIcon}>{s.emoji}</div>
+              <div className={styles.statIcon}><Icon name={s.emoji} size={26} /></div>
               <div>
                 <div className={styles.statVal}>{s.value}</div>
                 <div className={`eq-muted ${styles.statLabel}`}>{s.label}</div>
@@ -114,7 +115,7 @@ export default function Profile() {
                     ? { background: BADGE_TILE_COLORS[i % BADGE_TILE_COLORS.length], boxShadow: 'var(--shadow-sm)' }
                     : undefined}
                 >
-                  {earned ? b.icon : '🔒'}
+                  <Icon name={earned ? b.icon : 'lock'} size={24} />
                 </div>
                 <span className={styles.badgeName}>{b.name}</span>
               </div>

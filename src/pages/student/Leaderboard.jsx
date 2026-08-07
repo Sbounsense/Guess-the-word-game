@@ -3,6 +3,7 @@ import { useData } from '../../context/DataContext.jsx'
 import { useGamification } from '../../context/GamificationContext.jsx'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 import { EqAvatar } from '../../components/ui/EqKit.jsx'
+import Icon from '../../components/icons/Icon.jsx'
 import styles from './Leaderboard.module.css'
 
 function getLeague(rank) {
@@ -24,7 +25,7 @@ function getSeasonCountdown() {
 }
 
 const POD_HEIGHTS = [78, 104, 62]
-const POD_MEDALS  = ['🥈', '🥇', '🥉']
+const POD_MEDALS  = ['medal', 'medal', 'medal']
 const POD_COLORS  = ['#C0C7D6', '#FFB020', '#E59866']
 const POD_RANKS   = [2, 1, 3]
 
@@ -69,7 +70,7 @@ export default function Leaderboard() {
 
         {/* header */}
         <div className={styles.header}>
-          <div className={styles.crown}>👑</div>
+          <div className={styles.crown}><Icon name="crown" size={32} /></div>
           <h1 className={styles.title}>{t(league.labelKey)}</h1>
           <p className={`eq-muted ${styles.sub}`}>{t('eq.topMoveUp')} · {t('eq.endsIn', { n: d })}</p>
         </div>
@@ -78,10 +79,10 @@ export default function Leaderboard() {
         <div className={styles.podium}>
           {podium.map((p, idx) => p && (
             <div key={p.id} className={styles.podiumCol}>
-              <div className={styles.medal}>{POD_MEDALS[idx]}</div>
+              <div className={styles.medal}><Icon name={POD_MEDALS[idx]} size={26} style={{ color: POD_COLORS[idx] }} /></div>
               <div className={styles.avatarWrap}>
                 <EqAvatar name={p.name} color={p.avatarColor} size={idx === 1 ? 58 : 48} />
-                {idx === 1 && <div className={`eq-float ${styles.winnerCrown}`}>👑</div>}
+                {idx === 1 && <div className={`eq-float ${styles.winnerCrown}`}><Icon name="crown" size={20} style={{ color: '#FFB020' }} /></div>}
               </div>
               <div className={styles.podiumName}>{p.name?.split(' ')[0]}</div>
               <div className={styles.podiumXp}>{p.totalXP.toLocaleString()}</div>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Icon from '../icons/Icon.jsx'
 import styles from './FlashcardFlip.module.css'
 
 const speak = (text, lang = 'en') => {
@@ -38,12 +39,12 @@ export default function FlashcardFlip({ card, onResult, language = 'en' }) {
         className="eq-chip"
         onClick={() => speak(flipped ? card.definition : card.term, language)}
         title="Read aloud"
-      >🔊 Read aloud</button>
+      ><Icon name="speaker" size={16} style={{ display: 'inline-block', verticalAlign: '-3px', marginRight: 6 }} /> Read aloud</button>
 
       {flipped && (
         <div className={`eq-rise ${styles.actions}`}>
           <button type="button" className="eq-btn ghost" onClick={handleLearn}>Still learning</button>
-          <button type="button" className="eq-btn success" onClick={handleKnow}>Got it! ✓</button>
+          <button type="button" className="eq-btn success" onClick={handleKnow}>Got it! <Icon name="check" size={16} style={{ display: 'inline-block', verticalAlign: '-3px' }} /></button>
         </div>
       )}
     </div>

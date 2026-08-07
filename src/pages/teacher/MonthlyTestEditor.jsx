@@ -5,6 +5,7 @@ import { useData } from '../../context/DataContext.jsx'
 import { genId } from '../../utils/id.js'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
+import Icon from '../../components/icons/Icon.jsx'
 import styles from './MonthlyTestEditor.module.css'
 
 const Q_TYPES = [
@@ -178,7 +179,7 @@ export default function MonthlyTestEditor() {
                     <div key={oi} className={styles.optRow}>
                       <input type="radio" name={`${section.id}-q${qi}-correct`} checked={q.correct === oi} onChange={() => updateQuestion(section.id, qi, 'correct', oi)} title="Mark as correct" />
                       <input className={styles.input} value={opt} onChange={e => updateOption(section.id, qi, oi, e.target.value)} placeholder={`Option ${oi + 1}`} style={{ flex: 1 }} />
-                      {q.correct === oi && <span className={styles.correctBadge}>✓</span>}
+                      {q.correct === oi && <span className={styles.correctBadge}><Icon name="check" size={13} /></span>}
                     </div>
                   ))}
 

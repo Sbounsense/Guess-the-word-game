@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { supabase } from '../../lib/supabase.js'
+import Icon from '../icons/Icon.jsx'
 import styles from './AiTeacher.module.css'
 
 const SpeechRecognitionApi =
@@ -227,7 +228,7 @@ export default function AiTeacher({ lessonTitle, lessonContent }) {
           {captionText && <p className={styles.caption}>{captionText}</p>}
           <div className={styles.controls}>
             {state === 'lecturing' && (
-              <button className="eq-btn ghost" onClick={raiseHand}>✋ Raise Hand</button>
+              <button className="eq-btn ghost" onClick={raiseHand}><Icon name="hand" size={16} style={{ display: 'inline-block', verticalAlign: '-3px', marginRight: 6 }} /> Raise Hand</button>
             )}
             <button className="eq-btn ghost" onClick={stop}>⏹ Stop</button>
           </div>

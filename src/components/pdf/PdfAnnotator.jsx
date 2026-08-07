@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import * as pdfjsLib from 'pdfjs-dist'
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+import Icon from '../icons/Icon.jsx'
 import styles from './PdfAnnotator.module.css'
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl
@@ -152,7 +153,7 @@ export default function PdfAnnotator({ url, name, onClose }) {
       <div className={styles.sheet}>
         <div className={styles.topBar}>
           <div className={styles.titleBlock}>
-            <span className={styles.pdfIcon}>📄</span>
+            <Icon name="scroll" size={20} className={styles.pdfIcon} />
             <span className={styles.titleText}>{name}</span>
           </div>
           <div className={styles.topActions}>

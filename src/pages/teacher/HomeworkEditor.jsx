@@ -5,14 +5,15 @@ import { useData } from '../../context/DataContext.jsx'
 import { genId } from '../../utils/id.js'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
+import Icon from '../../components/icons/Icon.jsx'
 import styles from './HomeworkEditor.module.css'
 
 const TASK_TYPES = [
-  { value: 'text',      label: 'Written Answer',   icon: '✏️',  desc: 'Student types a written response' },
+  { value: 'text',      label: 'Written Answer',   icon: 'pencil',  desc: 'Student types a written response' },
   { value: 'photo',     label: 'Photo Submission',  icon: '📸',  desc: 'Student uploads a photo' },
   { value: 'voice',     label: 'Voice Message',     icon: '🎙️', desc: 'Student records a voice message' },
   { value: 'flashcard', label: 'Flashcard Practice',icon: '🃏',  desc: 'Student practices with a deck' },
-  { value: 'quiz',      label: 'Quiz',              icon: '🧠',  desc: 'Student answers multiple-choice questions' },
+  { value: 'quiz',      label: 'Quiz',              icon: 'quiz',  desc: 'Student answers multiple-choice questions' },
 ]
 
 export default function HomeworkEditor() {
@@ -145,7 +146,7 @@ export default function HomeworkEditor() {
                 className={`${styles.taskTypeBtn} ${taskType === t.value ? styles.taskTypeActive : ''}`}
                 onClick={() => setTaskType(t.value)}
               >
-                <span className={styles.taskTypeIcon}>{t.icon}</span>
+                <span className={styles.taskTypeIcon}><Icon name={t.icon} size={20} /></span>
                 <span className={styles.taskTypeName}>{t.label}</span>
                 <span className={styles.taskTypeDesc}>{t.desc}</span>
               </button>
@@ -202,7 +203,7 @@ export default function HomeworkEditor() {
                       placeholder={`Option ${oi + 1}`}
                       style={{ flex: 1 }}
                     />
-                    {q.correct === oi && <span className={styles.correctBadge}>✓ Correct</span>}
+                    {q.correct === oi && <span className={styles.correctBadge}><Icon name="check" size={13} style={{ display: 'inline-block', verticalAlign: '-2px', marginRight: 3 }} /> Correct</span>}
                   </div>
                 ))}
               </div>
@@ -218,7 +219,7 @@ export default function HomeworkEditor() {
           </p>
           {pdfUrl && (
             <div className={styles.existingFile}>
-              <span>📎</span>
+              <span><Icon name="scroll" size={18} /></span>
               <a href={pdfUrl} target="_blank" rel="noreferrer" className={styles.fileLink}>Current PDF</a>
               <button type="button" className={styles.removeBtn} onClick={() => setPdfUrl('')}>Remove</button>
             </div>

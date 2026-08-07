@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { supabase } from '../lib/supabase.js' // used for password reset
+import Icon from '../components/icons/Icon.jsx'
 import styles from './LoginPage.module.css'
 
 const COLORS = ['#ff7a7a','#4dabf7','#69db7c','#ffd43b','#cc5de8','#ff8c42','#38d9a9']
@@ -180,7 +181,7 @@ export default function LoginPage() {
             {t('login.verifyInstructions')}
           </p>
           {error && <p className={styles.error}>{error}</p>}
-          {resendSent && <p className={styles.successMsg}>{t('login.resendSent')}</p>}
+          {resendSent && <p className={styles.successMsg} style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Icon name="check" size={14} /> {t('login.resendSent')}</p>}
           <button className={`eq-btn ${styles.btnGap}`} disabled={submitting}
             onClick={handleResendConfirmation}>
             {submitting ? t('login.sending') : t('login.resendConfirmation')}
@@ -255,7 +256,7 @@ export default function LoginPage() {
     return shell(
       <>
         <div className={styles.hero}>
-          <div className={`eq-float ${styles.owl}`}>🦉</div>
+          <div className={`eq-float ${styles.owl}`}><Icon name="owl" size={88} style={{ color: 'var(--primary)' }} /></div>
           <div className={`eq-eyebrow ${styles.eyebrow}`}>EDUQUEST.UZ</div>
           <h1 className={styles.tagline}>
             {t('eq.tagline').split('\n').map((line, i, arr) => (
@@ -294,7 +295,7 @@ export default function LoginPage() {
           onClick={() => { setShowForm(false); setError('') }}>
           ←
         </button>
-        <div className={styles.cardEmoji}>🦉</div>
+        <div className={styles.cardEmoji}><Icon name="owl" size={42} style={{ margin: '0 auto', color: 'var(--primary)' }} /></div>
 
         <div className={styles.tabs}>
           <button type="button"

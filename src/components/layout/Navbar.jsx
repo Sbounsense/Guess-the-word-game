@@ -4,6 +4,7 @@ import { useGamification } from '../../context/GamificationContext.jsx'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 import { calcLevel } from '../../utils/gamification.js'
 import { NavIcon } from '../ui/EqKit.jsx'
+import Icon from '../icons/Icon.jsx'
 import styles from './Navbar.module.css'
 
 export default function Navbar() {
@@ -71,7 +72,7 @@ export default function Navbar() {
           <div className={styles.right}>
             {currentUser.role === 'student' && stats && (
               <div className={styles.xpChip}>
-                <span>⚡</span>
+                <span><Icon name="bolt" size={16} /></span>
                 <span>{stats.totalXP.toLocaleString()} XP</span>
               </div>
             )}

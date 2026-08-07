@@ -3,6 +3,7 @@ import { useData } from '../../context/DataContext.jsx'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 import Card from '../../components/ui/Card.jsx'
 import Button from '../../components/ui/Button.jsx'
+import Icon from '../../components/icons/Icon.jsx'
 import styles from './AdminDashboard.module.css'
 
 export default function AdminDashboard() {
@@ -30,10 +31,10 @@ export default function AdminDashboard() {
           { labelKey: 'admin.groups', val: groups.length, icon: '👥' },
           { labelKey: 'admin.modules', val: modules.length, icon: '📦' },
           { labelKey: 'admin.decks', val: decks.length, icon: '🃏' },
-          { labelKey: 'admin.subjects', val: subjects.length, icon: '📚' },
+          { labelKey: 'admin.subjects', val: subjects.length, icon: 'book' },
         ].map(s => (
           <Card key={s.labelKey}>
-            <div className={styles.statIcon}>{s.icon}</div>
+            <div className={styles.statIcon}><Icon name={s.icon} size={22} /></div>
             <div className={styles.statVal}>{s.val}</div>
             <div className={styles.statLabel}>{t(s.labelKey)}</div>
           </Card>

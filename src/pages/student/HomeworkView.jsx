@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { useData } from '../../context/DataContext.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { genId } from '../../utils/id.js'
+import Icon from '../../components/icons/Icon.jsx'
 import styles from './HomeworkView.module.css'
 
 export default function HomeworkView() {
@@ -128,7 +129,7 @@ export default function HomeworkView() {
           <h1 className={styles.pageTitle}>{hw.title}</h1>
 
           <div className={`eq-card ${styles.doneCard}`}>
-            <span className={styles.doneTile}>✅</span>
+            <span className={styles.doneTile}><Icon name="check" size={24} /></span>
             <div className={styles.doneInfo}>
               <div className={styles.doneTitle}>Homework submitted!</div>
               <div className={styles.doneSub}>Your teacher will review it.</div>
@@ -141,7 +142,7 @@ export default function HomeworkView() {
           {hasGrade && (
             <div className={`eq-card ${styles.gradeCard}`}>
               <div className={styles.gradeHeader}>
-                <span className={styles.gradeTile}>🎯</span>
+                <span className={styles.gradeTile}><Icon name="target" size={22} /></span>
                 <div>
                   <div className={styles.gradeLabel}>Your Grade</div>
                   <div className={styles.gradeScore}>{sub.grade}<span className={styles.gradeUnit}>/100</span></div>
@@ -179,7 +180,7 @@ export default function HomeworkView() {
         {/* PDF attachment */}
         {hw.pdf_url && (
           <a href={hw.pdf_url} target="_blank" rel="noreferrer" className={`eq-card eq-tap ${styles.pdfCard}`}>
-            <span className={styles.pdfTile}>📎</span>
+            <span className={styles.pdfTile}><Icon name="scroll" size={20} /></span>
             <span className={styles.pdfName}>Download Attached PDF</span>
             <span className={styles.chevron}>›</span>
           </a>
@@ -189,7 +190,7 @@ export default function HomeworkView() {
         {taskType === 'flashcard' && deck && (
           <div className={`eq-card ${styles.deckCard}`}>
             <div className={styles.deckInfo}>
-              <span className={styles.deckTile}>📖</span>
+              <span className={styles.deckTile}><Icon name="book" size={20} /></span>
               <div>
                 <div className={styles.deckTitle}>{deck.title}</div>
                 <div className={styles.deckCount}>{deck.cards.length} cards</div>

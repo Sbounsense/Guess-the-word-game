@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import { useLanguage } from '../context/LanguageContext.jsx'
+import Icon from '../components/icons/Icon.jsx'
 import styles from './AuthCallback.module.css'
 
 const AUTH_TIMEOUT_MS = 15000
@@ -110,7 +111,7 @@ export default function AuthCallback() {
   // loading
   return (
     <div className={`eq ${styles.page}`}>
-      <div className={`eq-float ${styles.owl}`}>🦉</div>
+      <div className={`eq-float ${styles.owl}`}><Icon name="owl" size={60} style={{ color: 'var(--primary)' }} /></div>
       <p className={`eq-muted ${styles.loadingText}`}>{t('auth.signingIn')}</p>
     </div>
   )

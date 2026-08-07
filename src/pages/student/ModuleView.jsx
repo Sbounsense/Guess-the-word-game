@@ -2,9 +2,10 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useData } from '../../context/DataContext.jsx'
 import { useLanguage } from '../../context/LanguageContext.jsx'
+import Icon from '../../components/icons/Icon.jsx'
 import styles from './ModuleView.module.css'
 
-const LESSON_EMOJIS = ['📖', '✏️', '🧠', '🗺️', '🎯', '🧩', '🚀', '🌟', '🎨', '🔤', '💬', '🏆']
+const LESSON_EMOJIS = ['book', 'pencil', 'quiz', '🗺️', 'target', '🧩', 'rocket', 'sparkle', '🎨', '🔤', '💬', 'trophy']
 
 export default function ModuleView() {
   const { moduleId } = useParams()
@@ -57,7 +58,7 @@ export default function ModuleView() {
               {t('eq.lessonsProgress', { done: doneCount, total: lessons.length })}
             </div>
           </div>
-          <div className={styles.bannerEmoji}>{subject?.icon || '📚'}</div>
+          <div className={styles.bannerEmoji}><Icon name={subject?.icon || 'book'} size={28} /></div>
         </div>
 
         {/* Lesson list */}
@@ -74,15 +75,15 @@ export default function ModuleView() {
                   className={styles.tile}
                   style={{ background: done ? 'var(--success-soft)' : 'var(--primary-soft)' }}
                 >
-                  {LESSON_EMOJIS[i % LESSON_EMOJIS.length]}
+                  <Icon name={LESSON_EMOJIS[i % LESSON_EMOJIS.length]} size={22} />
                 </span>
                 <span className={styles.info}>
                   <span className={styles.title}>{lesson.title}</span>
                   {lesson.deckId && (
-                    <span className={styles.sub}>{t('module.practiceIncluded')}</span>
+                    <span className={styles.sub} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="book" size={12} /> {t('module.practiceIncluded')}</span>
                   )}
                 </span>
-                {done && <span className={styles.doneChip}>✓</span>}
+                {done && <span className={styles.doneChip}><Icon name="check" size={14} /></span>}
                 <span className={styles.chevron}>›</span>
               </button>
             )

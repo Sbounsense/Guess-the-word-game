@@ -2,14 +2,14 @@ export const BADGE_DEFS = [
   {
     id: 'first_correct',
     name: 'First Answer',
-    icon: '🌟',
+    icon: 'sparkle',
     description: 'Answer your first question correctly',
     condition: (s) => (s.totalCorrect ?? 0) >= 1,
   },
   {
     id: 'perfect_session',
     name: 'Flawless',
-    icon: '💎',
+    icon: 'gem',
     description: 'Get 100% on a session with 5+ cards',
     // _lastSessionPerfect is an ephemeral flag set only during recordSession;
     // it is never persisted, so guard against it being absent.
@@ -18,28 +18,28 @@ export const BADGE_DEFS = [
   {
     id: 'streak_3',
     name: 'On a Roll',
-    icon: '🔥',
+    icon: 'flame',
     description: '3-day study streak',
     condition: (s) => (s.currentStreak ?? 0) >= 3,
   },
   {
     id: 'streak_7',
     name: 'Week Warrior',
-    icon: '⚡',
+    icon: 'bolt',
     description: '7-day study streak',
     condition: (s) => (s.currentStreak ?? 0) >= 7,
   },
   {
     id: 'streak_30',
     name: 'Monthly Master',
-    icon: '🏆',
+    icon: 'trophy',
     description: '30-day study streak',
     condition: (s) => (s.currentStreak ?? 0) >= 30,
   },
   {
     id: 'level_3',
     name: 'Rising Scholar',
-    icon: '📚',
+    icon: 'book',
     description: 'Reach Level 3',
     condition: (s) => (s.totalXP ?? 0) >= 250,
   },
@@ -60,7 +60,7 @@ export const BADGE_DEFS = [
   {
     id: 'sessions_10',
     name: 'Dedicated',
-    icon: '📖',
+    icon: 'book',
     description: 'Complete 10 study sessions',
     condition: (s) => (s.totalSessions ?? 0) >= 10,
   },

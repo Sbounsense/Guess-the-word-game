@@ -6,6 +6,7 @@ import { genId } from '../../utils/id.js'
 import { Ring, Confetti } from '../../components/ui/EqKit.jsx'
 import { useTestGuard } from '../../hooks/useTestGuard.js'
 import { reportLiveAnswer, JOINED_SENTINEL, SUBMITTED_SENTINEL } from '../../utils/liveReport.js'
+import Icon from '../../components/icons/Icon.jsx'
 import styles from './MonthlyTestSession.module.css'
 
 const LETTERS = ['A', 'B', 'C', 'D']
@@ -164,7 +165,7 @@ export default function MonthlyTestSession() {
   if (!test) return (
     <div className={`eq ${styles.page}`}>
       <div className={styles.centered}>
-        <div className={`eq-float ${styles.bigEmoji}`}>🦉</div>
+        <div className={`eq-float ${styles.bigEmoji}`}><Icon name="owl" size={56} style={{ color: "var(--primary)" }} /></div>
         <p className="eq-muted">Test not found.</p>
         <button type="button" className={`eq-btn ghost ${styles.autoBtn}`} onClick={() => navigate('/student')}>
           Back to Dashboard
@@ -188,7 +189,7 @@ export default function MonthlyTestSession() {
         {pct >= 70 && <Confetti />}
         <div className={styles.inner}>
           <div className={`eq-card eq-rise ${styles.resultCard}`}>
-            <div className={`eq-pop ${styles.resultIcon}`}>{pct >= 70 ? '🏆' : pct >= 50 ? '📊' : '💪'}</div>
+            <div className={`eq-pop ${styles.resultIcon}`}>{pct >= 70 ? <Icon name="trophy" size={48} /> : pct >= 50 ? '📊' : '💪'}</div>
             <div className={`eq-eyebrow ${styles.resultEyebrow}`}>📅 Monthly Test</div>
             <h1 className={styles.resultTitle}>Monthly Test Complete!</h1>
 
@@ -262,7 +263,7 @@ export default function MonthlyTestSession() {
   if (submitting) return (
     <div className={`eq ${styles.page}`}>
       <div className={styles.centered}>
-        <div className={`eq-float ${styles.bigEmoji}`}>🦉</div>
+        <div className={`eq-float ${styles.bigEmoji}`}><Icon name="owl" size={56} style={{ color: "var(--primary)" }} /></div>
         <p className="eq-muted">Submitting your answers…</p>
       </div>
     </div>
@@ -334,7 +335,7 @@ export default function MonthlyTestSession() {
                 className={`${styles.sectionTab} ${si === activeSection ? styles.sectionTabActive : ''} ${allDone ? styles.sectionTabDone : ''}`}
                 onClick={() => setActiveSection(si)}
               >
-                {allDone && <span className={styles.tabCheck}>✓</span>}
+                {allDone && <span className={styles.tabCheck}><Icon name="check" size={12} /></span>}
                 <span>{section.title || `Section ${si + 1}`}</span>
                 <span className={styles.tabCount}>{sAnswered}/{sTotal}</span>
               </button>
@@ -357,7 +358,7 @@ export default function MonthlyTestSession() {
                 <div key={qi} className={`eq-card ${styles.qBlock}`}>
                   <div className={styles.qMeta}>
                     <span className={`eq-eyebrow ${styles.qNum}`}>Question {qi + 1} / {currentSection.questions.length}</span>
-                    {answer !== undefined && <span className={styles.answered}>✓ Answered</span>}
+                    {answer !== undefined && <span className={styles.answered}><Icon name="check" size={12} style={{ display: 'inline-block', verticalAlign: '-1px', marginRight: 4 }} /> Answered</span>}
                   </div>
                   <div className={styles.qText}>{q.text}</div>
 
